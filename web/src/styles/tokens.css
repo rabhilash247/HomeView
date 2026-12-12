@@ -1,0 +1,115 @@
+:root {
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Surface & Canvas (Dark theme only, exact prototype values) */
+  --hv-bg-canvas: #121314;
+  --hv-bg-body: #04060f;
+  --hv-bg-surface: #18191b;
+  --hv-bg-drawer: #111216;
+  --hv-bg-drawer-header: #15161b;
+  --hv-bg-bubble: #1e2026;
+  --hv-bg-panel: rgba(24, 26, 27, 0.75);
+  --hv-bg-card: rgba(36, 39, 41, 0.55);
+  --hv-bg-modal: rgba(18, 21, 29, 0.75);
+  --hv-bg-input: rgba(255, 255, 255, 0.04);
+
+  /* Text */
+  --hv-ink: #f5f5f7;
+  --hv-ink-strong: #ffffff;
+  --hv-ink-2: rgba(255, 255, 255, 0.72);
+  --hv-ink-3: rgba(255, 255, 255, 0.48);
+  --hv-ink-4: rgba(255, 255, 255, 0.28);
+
+  /* Borders & Dividers */
+  --hv-line-subtle: rgba(255, 255, 255, 0.06);
+  --hv-line: rgba(255, 255, 255, 0.08);
+  --hv-line-2: rgba(255, 255, 255, 0.16);
+  --hv-surface-3: rgba(255, 255, 255, 0.18);
+
+  /* Domain Accents */
+  --hv-accent-solar: #fbbf24;
+  --hv-accent-solar-glow: rgba(251, 191, 36, 0.14);
+  --hv-accent-battery: #2ee59d;
+  --hv-accent-battery-glow: rgba(46, 229, 157, 0.14);
+  --hv-accent-home: #60a5fa;
+  --hv-accent-home-glow: rgba(96, 165, 250, 0.14);
+  --hv-accent-sent: #fb923c;
+  --hv-accent-sent-glow: rgba(251, 146, 60, 0.14);
+  --hv-accent-grid: #f87171;
+  --hv-accent-grid-glow: rgba(248, 113, 113, 0.14);
+  --hv-accent-purple: #c084fc;
+  --hv-accent-purple-glow: rgba(192, 132, 252, 0.14);
+  --hv-accent-ev: #22d3ee;
+
+  /* Status */
+  --hv-status-green: #34c759;
+  --hv-status-amber: #ffb020;
+  --hv-status-red: #ff453a;
+  --hv-focus: #60a5fa;
+
+  /* Radii */
+  --hv-radius-sm: 10px;
+  --hv-radius-md: 12px;
+  --hv-radius-lg: 16px;
+  --hv-radius-xl: 20px;
+  --hv-radius-2xl: 26px;
+  --hv-radius-modal: 32px;
+  --hv-radius-pill: 9999px;
+
+  /* Layout */
+  --hv-sidebar-w: 240px;
+  --hv-header-h: 64px;
+
+  /* LineChart (--lt-*) exact tokens */
+  --lt-bg: #121314;
+  --lt-ink: #f5f5f7;
+  --lt-ink-2: rgba(255, 255, 255, 0.72);
+  --lt-ink-3: rgba(255, 255, 255, 0.48);
+  --lt-ink-4: rgba(255, 255, 255, 0.28);
+  --lt-accent: #ffffff;
+  --lt-line: rgba(255, 255, 255, 0.08);
+  --lt-line-2: rgba(255, 255, 255, 0.16);
+  --lt-surface-3: rgba(255, 255, 255, 0.18);
+  --lt-focus: #60a5fa;
+  --lt-radius: 10px;
+  --lt-radius-panel: 20px;
+}
+
+:root[data-theme='light'] {
+  /* Light theme surfaces */
+  --hv-bg-canvas: #f5f6f8;
+  --hv-bg-body: #eef1f5;
+  --hv-bg-surface: #ffffff;
+  --hv-bg-drawer: #ffffff;
+  --hv-bg-drawer-header: #f8fafc;
+  --hv-bg-bubble: #f1f5f9;
+  --hv-bg-panel: rgba(255, 255, 255, 0.88);
+  --hv-bg-card: rgba(255, 255, 255, 0.92);
+  --hv-bg-modal: rgba(255, 255, 255, 0.94);
+  --hv-bg-input: rgba(15, 23, 42, 0.04);
+
+  /* Light theme text */
+  --hv-ink: #111827;
+  --hv-ink-strong: #030712;
+  --hv-ink-2: rgba(17, 24, 39, 0.78);
+  --hv-ink-3: rgba(17, 24, 39, 0.56);
+  --hv-ink-4: rgba(17, 24, 39, 0.36);
+
+  /* Light theme borders */
+  --hv-line-subtle: rgba(15, 23, 42, 0.08);
+  --hv-line: rgba(15, 23, 42, 0.11);
+  --hv-line-2: rgba(15, 23, 42, 0.18);
+  --hv-surface-3: rgba(15, 23, 42, 0.12);
+
+  /* Light theme LineChart (--lt-*) */
+  --lt-bg: #ffffff;
+  --lt-ink: #111827;
+  --lt-ink-2: rgba(17, 24, 39, 0.72);
+  --lt-ink-3: rgba(17, 24, 39, 0.52);
+  --lt-ink-4: rgba(17, 24, 39, 0.32);
+  --lt-accent: #111827;
+  --lt-line: rgba(15, 23, 42, 0.1);
+  --lt-line-2: rgba(15, 23, 42, 0.18);
+  --lt-surface-3: rgba(15, 23, 42, 0.14);
+}

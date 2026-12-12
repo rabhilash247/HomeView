@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+web/.env
+web/.env.local
+.DS_Store
+supabase/.temp/
+docs/reference/
+playwright-report/
+test-results/

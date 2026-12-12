@@ -1,0 +1,14 @@
+{
+  "name": "homeview",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "lint": "npm --prefix web run lint",
+    "typecheck": "npm --prefix web run typecheck",
+    "check-env": "node scripts/check-env.mjs",
+    "verify-go-live": "node scripts/verify-go-live.mjs"
+  }
+}

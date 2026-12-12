@@ -1,0 +1,249 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./glassStat.css";
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--hv-bg-canvas);
+    color: var(--hv-ink);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark;
+  }
+}
+
+.glass-panel {
+  background-color: var(--hv-bg-panel);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--hv-line);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+}
+
+.glass-card {
+  background-color: var(--hv-bg-card);
+  border: 1px solid var(--hv-line-subtle);
+}
+
+.liquid-glass-pill {
+  background: rgba(18, 22, 30, 0.62);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.16),
+    0 8px 22px rgba(0, 0, 0, 0.34);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Flow animations */
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.flow-arrow-animated {
+  animation: flowDash 1.4s linear infinite;
+}
+
+/* Living AI Orb animations (100% CSS, zero raster assets) */
+@keyframes livingOrbFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3.5px); }
+}
+
+@keyframes livingOrbRingRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes livingOrbRingGlow {
+  0%, 100% { filter: brightness(1) saturate(1); opacity: 0.94; }
+  50% { filter: brightness(1.12) saturate(1.08); opacity: 1; }
+}
+
+@keyframes livingOrbThinking {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.035); filter: brightness(1.15); }
+}
+
+.living-orb-float {
+  animation: livingOrbFloat 4.2s ease-in-out infinite;
+}
+
+.living-orb-ring-spinner {
+  animation: livingOrbRingRotate 16s linear infinite, livingOrbRingGlow 6s ease-in-out infinite;
+  will-change: transform, filter, opacity;
+}
+
+.living-orb-ring-hover {
+  animation: livingOrbRingRotate 9s linear infinite, livingOrbRingGlow 3.5s ease-in-out infinite;
+  filter: brightness(1.16) saturate(1.1);
+}
+
+.living-orb-ring-fast {
+  animation: livingOrbRingRotate 4.8s linear infinite, livingOrbRingGlow 2.4s ease-in-out infinite;
+  filter: brightness(1.22) saturate(1.15);
+}
+
+.living-orb-thinking {
+  animation: livingOrbThinking 1.8s ease-in-out infinite;
+}
+
+/* Hide emoji picker category strip to match reference */
+aside.EmojiPickerReact .epr-category-nav,
+.EmojiPickerReact .epr-category-nav,
+.EmojiPickerReact [role="tablist"],
+.EmojiPickerReact [data-epr-part="category-nav"],
+.EmojiPickerReact .epr-cat-btn {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .living-orb-float,
+  .living-orb-ring,
+  .living-orb-thinking,
+  .flow-arrow-animated {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   Light Theme Overrides (active when user selects Light or System -> Light)
+   ============================================================================ */
+:root[data-theme='light'] body {
+  background-color: var(--hv-bg-canvas);
+  color: var(--hv-ink);
+  color-scheme: light;
+}
+
+:root[data-theme='light'] .glass-panel {
+  background-color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme='light'] .glass-card {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-theme='light'] .liquid-glass-pill {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  color: #111827;
+}
+
+/* Surfaces */
+:root[data-theme='light'] .bg-\[\#121314\],
+:root[data-theme='light'] .bg-\[\#0e0f11\],
+:root[data-theme='light'] .bg-\[\#111216\],
+:root[data-theme='light'] .bg-\[\#141519\] {
+  background-color: #f5f6f8 !important;
+}
+
+:root[data-theme='light'] aside.bg-\[\#121314\] {
+  background-color: #ffffff !important;
+}
+
+:root[data-theme='light'] .bg-\[\#18191b\],
+:root[data-theme='light'] .bg-\[\#15161b\],
+:root[data-theme='light'] .bg-\[\#1a1b1e\],
+:root[data-theme='light'] .bg-\[\#1a1c1e\],
+:root[data-theme='light'] .bg-\[\#1b1d24\],
+:root[data-theme='light'] .bg-\[\#1d1f25\],
+:root[data-theme='light'] .bg-\[\#1e2026\],
+:root[data-theme='light'] .bg-\[\#1f2128\],
+:root[data-theme='light'] .bg-neutral-900,
+:root[data-theme='light'] .bg-neutral-950 {
+  background-color: #ffffff !important;
+}
+
+:root[data-theme='light'] .bg-white\/\[0\.02\],
+:root[data-theme='light'] .bg-white\/\[0\.03\],
+:root[data-theme='light'] .bg-white\/\[0\.04\],
+:root[data-theme='light'] .bg-white\/\[0\.05\],
+:root[data-theme='light'] .bg-white\/\[0\.06\],
+:root[data-theme='light'] .bg-white\/\[0\.08\],
+:root[data-theme='light'] .bg-white\/10,
+:root[data-theme='light'] .bg-white\/15 {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+:root[data-theme='light'] .hover\:bg-white\/\[0\.04\]:hover,
+:root[data-theme='light'] .hover\:bg-white\/\[0\.06\]:hover,
+:root[data-theme='light'] .hover\:bg-white\/\[0\.08\]:hover,
+:root[data-theme='light'] .hover\:bg-white\/\[0\.1\]:hover,
+:root[data-theme='light'] .hover\:bg-white\/10:hover {
+  background-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Primary white pill buttons invert cleanly in light mode */
+:root[data-theme='light'] button.bg-white,
+:root[data-theme='light'] .bg-white.text-black,
+:root[data-theme='light'] .bg-white.text-neutral-900 {
+  background-color: #111827 !important;
+  color: #ffffff !important;
+}
+
+/* Text */
+:root[data-theme='light'] .text-white:not(.bg-emerald-500):not(.bg-emerald-600):not(.bg-blue-500):not(.bg-red-500):not(.bg-amber-500):not(.bg-purple-500):not([class*='bg-emerald-']):not([class*='bg-blue-']):not([class*='bg-red-']),
+:root[data-theme='light'] .text-neutral-100,
+:root[data-theme='light'] .text-neutral-200 {
+  color: #111827 !important;
+}
+
+:root[data-theme='light'] .text-neutral-300 {
+  color: #374151 !important;
+}
+
+:root[data-theme='light'] .text-neutral-400 {
+  color: #4b5563 !important;
+}
+
+:root[data-theme='light'] .text-neutral-500 {
+  color: #6b7280 !important;
+}
+
+/* Borders */
+:root[data-theme='light'] .border-white\/\[0\.05\],
+:root[data-theme='light'] .border-white\/\[0\.06\],
+:root[data-theme='light'] .border-white\/\[0\.08\],
+:root[data-theme='light'] .border-white\/10,
+:root[data-theme='light'] .border-white\/15,
+:root[data-theme='light'] .border-white\/20 {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+:root[data-theme='light'] .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme='light'] .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.3);
+}
