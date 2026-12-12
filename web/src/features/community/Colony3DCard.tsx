@@ -14,7 +14,8 @@ import {
   Sunset,
   Zap,
 } from 'lucide-react';
-import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { ColonyErrorBoundary } from './colony3d/ColonyErrorBoundary';
+import { ColonyFallback2D } from './colony3d/ColonyFallback2D';
 import { DEFAULT_COLONY_LAYOUT } from './colony3d/layout';
 import {
   FLOW_COLORS,
@@ -26,9 +27,19 @@ import {
 } from './colony3d/types';
 import type { CommunityNodeRow } from './useCommunityQuery';
 
-const LazyColonyScene3D = lazy(() =>
-  import('./colony3d/ColonyScene3D').then((m) => ({ default: m.ColonyScene3D }))
-);
+const loadColonyScene = () =>
+  import('./colony3d/ColonyScene3D').then((m) => ({ default: m.ColonyScene3D }));
+
+function detectWebGLSupport(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
+}
 
 export interface ActiveCommunityFlow {
   id: string;
@@ -110,11 +121,13 @@ export function Colony3DCard({
   const [showLabels, setShowLabels] = useState(true);
   const [showAmbientFlows, setShowAmbientFlows] = useState(true);
   const [lightMode, setLightMode] = useState<LightMode>('day');
-  // Bumping this remounts the WebGL canvas (recovery after a crash / GPU context loss)
+  // Bumping this remounts the WebGL canvas and re-imports the scene chunk
+  // (React.lazy caches a failed import, so a fresh lazy() is needed on retry).
   const [sceneKey, setSceneKey] = useState(0);
-  const [contextLost, setContextLost] = useState(false);
+  const [webglOk, setWebglOk] = useState<boolean>(() => detectWebGLSupport());
+  const LazyColonyScene3D = useMemo(() => lazy(loadColonyScene), [sceneKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const restartScene = () => {
-    setContextLost(false);
+    setWebglOk(detectWebGLSupport());
     setSceneKey((k) => k + 1);
   };
 
@@ -491,69 +504,77 @@ export function Colony3DCard({
           );
         })()}
 
-        {/* 3D Canvas */}
-        {contextLost && (
-          <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-[#11141a]/95 text-center text-xs text-neutral-300">
-            <span>The 3D view was paused by your browser (graphics memory was reset).</span>
-            <button
-              type="button"
-              onClick={restartScene}
-              className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-neutral-200 cursor-pointer"
-            >
-              Reload 3D view
-            </button>
-          </div>
-        )}
-        <ErrorBoundary
-          resetKey={sceneKey}
-          fallback={(error) => (
-            <div
-              role="alert"
-              className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center text-xs text-neutral-300"
-            >
-              <span className="font-semibold text-white">The 3D colony view failed to load.</span>
-              <code className="max-w-full break-words text-[11px] text-red-300/90">{error.message}</code>
-              <button
-                type="button"
-                onClick={restartScene}
-                className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-neutral-200 cursor-pointer"
-              >
-                Try again
-              </button>
-            </div>
-          )}
-        >
-        <Suspense
-          fallback={
-            <div className="flex h-full w-full items-center justify-center text-xs text-neutral-400">
-              Loading 3D colony…
-            </div>
-          }
-        >
-          <LazyColonyScene3D
+        {/* 3D Canvas, or EnergyMaps 2D schematic fallback when WebGL is unavailable / fails */}
+        <ColonyErrorBoundary
             key={sceneKey}
-            onWebGLContextLost={() => setContextLost(true)}
+            onRetry={restartScene}
             flows={liveFlows}
             telemetryById={telemetryById}
             selectedNodeId={selectedNodeId}
-            focusedNeighbourNodeId={focusedNeighbourNodeId}
             onSelectNode={handleSelectNode}
-            onHoverNode={setHoveredNodeId}
             showFlows={showFlows}
-            showLabels={showLabels}
             showAmbientFlows={showAmbientFlows}
-            lightMode={lightMode}
-            quality="high"
-            cameraPreset={cameraPreset}
-            cameraRequestNonce={cameraNonce}
-            paused={!inView || tabHidden}
             reducedMotion={reducedMotion}
-            date={stepDate}
-            latDeg={12.9716}
-            lonDeg={77.5946}
-          />
-        </Suspense>
-        </ErrorBoundary>
+        >
+          {webglOk ? (
+            <Suspense
+              fallback={
+                <ColonyFallback2D
+                  flows={liveFlows}
+                  telemetryById={telemetryById}
+                  selectedNodeId={selectedNodeId}
+                  onSelectNode={handleSelectNode}
+                  showFlows={showFlows}
+                  showAmbientFlows={showAmbientFlows}
+                  reducedMotion={reducedMotion}
+                  message="Preparing 3D colony view…"
+                />
+              }
+            >
+              <LazyColonyScene3D
+                onWebGLContextLost={() => setWebglOk(false)}
+                flows={liveFlows}
+                telemetryById={telemetryById}
+                selectedNodeId={selectedNodeId}
+                focusedNeighbourNodeId={focusedNeighbourNodeId}
+                onSelectNode={handleSelectNode}
+                onHoverNode={setHoveredNodeId}
+                showFlows={showFlows}
+                showLabels={showLabels}
+                showAmbientFlows={showAmbientFlows}
+                lightMode={lightMode}
+                quality="high"
+                cameraPreset={cameraPreset}
+                cameraRequestNonce={cameraNonce}
+                paused={!inView || tabHidden}
+                reducedMotion={reducedMotion}
+                date={stepDate}
+                latDeg={12.9716}
+                lonDeg={77.5946}
+              />
+            </Suspense>
+          ) : (
+            <div className="relative h-full w-full">
+              <ColonyFallback2D
+                flows={liveFlows}
+                telemetryById={telemetryById}
+                selectedNodeId={selectedNodeId}
+                onSelectNode={handleSelectNode}
+                showFlows={showFlows}
+                showAmbientFlows={showAmbientFlows}
+                reducedMotion={reducedMotion}
+                message="3D view is paused on this device."
+              />
+              <button
+                type="button"
+                onClick={restartScene}
+                className="absolute right-3 top-14 z-30 rounded-full border border-white/15 bg-[#12151d]/85 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15 transition-colors cursor-pointer"
+              >
+                Retry 3D
+              </button>
+            </div>
+          )}
+        </ColonyErrorBoundary>
 
         {/* Bottom caption bar + Legend chips (liquid glass) */}
         <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2">
