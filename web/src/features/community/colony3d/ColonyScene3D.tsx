@@ -1849,7 +1849,7 @@ export const ColonyScene3D: React.FC<ColonyScene3DProps> = ({
 
   const initialCam = useMemo(() => getPresetCameraGoal('overview'), []);
   const dpr: [number, number] =
-    resolvedQuality === 'low' ? [1, 1] : quality === 'high' ? [1, 2] : [1, 1.5];
+    resolvedQuality === 'low' ? [1, 1] : quality === 'high' ? [1, 1.5] : [1, 1.25];
   const shadowSize = resolvedQuality === 'low' ? 1024 : 2048;
 
   return (
@@ -1868,7 +1868,9 @@ export const ColonyScene3D: React.FC<ColonyScene3DProps> = ({
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.05,
         outputColorSpace: THREE.SRGBColorSpace,
-        powerPreference: 'high-performance',
+        // 'high-performance' forces a discrete-GPU switch on dual-GPU Macs, which
+        // Safari reports as a WebGL context loss (black canvas). Let the browser pick.
+        powerPreference: 'default',
       }}
       onCreated={({ gl }) => {
         const canvas = gl.domElement;

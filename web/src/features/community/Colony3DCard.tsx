@@ -14,6 +14,7 @@ import {
   Sunset,
   Zap,
 } from 'lucide-react';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { DEFAULT_COLONY_LAYOUT } from './colony3d/layout';
 import {
   FLOW_COLORS,
@@ -109,6 +110,13 @@ export function Colony3DCard({
   const [showLabels, setShowLabels] = useState(true);
   const [showAmbientFlows, setShowAmbientFlows] = useState(true);
   const [lightMode, setLightMode] = useState<LightMode>('day');
+  // Bumping this remounts the WebGL canvas (recovery after a crash / GPU context loss)
+  const [sceneKey, setSceneKey] = useState(0);
+  const [contextLost, setContextLost] = useState(false);
+  const restartScene = () => {
+    setContextLost(false);
+    setSceneKey((k) => k + 1);
+  };
 
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia
@@ -484,6 +492,37 @@ export function Colony3DCard({
         })()}
 
         {/* 3D Canvas */}
+        {contextLost && (
+          <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-[#11141a]/95 text-center text-xs text-neutral-300">
+            <span>The 3D view was paused by your browser (graphics memory was reset).</span>
+            <button
+              type="button"
+              onClick={restartScene}
+              className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-neutral-200 cursor-pointer"
+            >
+              Reload 3D view
+            </button>
+          </div>
+        )}
+        <ErrorBoundary
+          resetKey={sceneKey}
+          fallback={(error) => (
+            <div
+              role="alert"
+              className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center text-xs text-neutral-300"
+            >
+              <span className="font-semibold text-white">The 3D colony view failed to load.</span>
+              <code className="max-w-full break-words text-[11px] text-red-300/90">{error.message}</code>
+              <button
+                type="button"
+                onClick={restartScene}
+                className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-neutral-200 cursor-pointer"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+        >
         <Suspense
           fallback={
             <div className="flex h-full w-full items-center justify-center text-xs text-neutral-400">
@@ -492,6 +531,8 @@ export function Colony3DCard({
           }
         >
           <LazyColonyScene3D
+            key={sceneKey}
+            onWebGLContextLost={() => setContextLost(true)}
             flows={liveFlows}
             telemetryById={telemetryById}
             selectedNodeId={selectedNodeId}
@@ -512,6 +553,7 @@ export function Colony3DCard({
             lonDeg={77.5946}
           />
         </Suspense>
+        </ErrorBoundary>
 
         {/* Bottom caption bar + Legend chips (liquid glass) */}
         <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2">
