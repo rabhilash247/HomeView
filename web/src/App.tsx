@@ -17,7 +17,6 @@ export function App() {
               <Routes>
                 <Route path="/" element={<SmartHomePage activeTab="appliances" />} />
                 <Route path="/home-flow" element={<SmartHomePage activeTab="home-flow" />} />
-                <Route path="/community-share" element={<SmartHomePage activeTab="community" />} />
                 <Route path="/share" element={<EnergySharePage />} />
                 <Route path="/home-settings" element={<SmartHomePage activeTab="settings" />} />
                 <Route path="/settings" element={<AccountSettingsPage />} />

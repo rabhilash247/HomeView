@@ -6,8 +6,7 @@ Smart-home and community energy-sharing dashboard built with React, TypeScript, 
 
 - **My Appliances (`/`)** — Live grid carbon intensity, 24-hour best-time forecast chart, smart appliance controls (Power, Auto, Grid-responsive), grid frequency support, weekly clean energy savings, and activity log.
 - **Home Flow (`/home-flow`)** — Live solar, battery, home load, and export stats, interactive cutaway power-flow diagram, Priority Flow Ladder, Surplus Controls, 24-hour generation & expected-vs-actual charts, Fault Simulator, and Neighbours on Solar Link.
-- **Community Share (`/community-share`)** — Interactive 3D neighbourhood microgrid with camera presets (**Overview**, **My Home**, **EV Maple**, **EV Palm**, **Grid**, **Reset**), cursor-following building tooltips, lighting modes (**Day**, **Mid Day**, **Night**), live flow list, and society summary.
-- **Energy Share (`/share`)** — Peer-to-peer solar sharing, Auto sharing controls, circular kW power dial, fair-price slider, incoming/outgoing requests, sharing history with CSV export, and interactive Help & Detailed Energy Breakdown modals.
+- **Energy Share (`/share`)** — Society stats (**Solar made**, **Energy used**, **Shared with neighbours**, **Bought from grid**), interactive 3D neighbourhood microgrid with camera presets (**Overview**, **My Home**, **EV Maple**, **EV Palm**, **Grid**, **Reset**), lighting modes (**Day**, **Mid Day**, **Night**) and live flow list, peer-to-peer solar sharing, Auto sharing controls, circular kW power dial, fair-price slider, incoming/outgoing requests, sharing history with CSV export, and interactive Help & Detailed Energy Breakdown modals.
 - **Settings (`/home-settings`)** — Home details & grid zone configuration and **HomeLink** solar inverter & smart meter connections stored securely in Supabase Vault.
 - **Account Settings (`/settings`)** — Personal profile management and account deletion behind a confirmation dialog.
 - **Home Assistance** — Floating AI assistant powered by Claude (`ANTHROPIC_API_KEY`) with live Supabase telemetry context, Clear history menu, emoji picker, file attachments, and microphone voice input.
@@ -115,7 +114,7 @@ Follow these steps in order to connect your Supabase project and API keys:
    - Sign up / sign in and confirm your profile and starter home are provisioned automatically
    - Confirm **My Appliances** loads live `grid_forecast` and toggles persist
    - Confirm **Home Flow** renders live solar flow, charts, and fault simulation
-   - Confirm **Community Share** renders the 3D neighbourhood with **My Home**, **EV Maple**, **EV Palm**, and **Grid** presets
+   - Confirm **Energy Share** renders the 3D neighbourhood with **My Home**, **EV Maple**, **EV Palm**, and **Grid** presets
    - Confirm **Energy Share** creates offers/requests, opens Help & Breakdown modals, and exports CSV
    - Confirm **Settings → HomeLink** connects devices via Vault without ever exposing keys
    - Confirm a second user cannot read the first user's rows

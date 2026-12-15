@@ -103,20 +103,6 @@ export function Sidebar({
           </NavLink>
 
           <NavLink
-            to="/community-share"
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-colors ${
-                isActive
-                  ? 'bg-white/10 text-white'
-                  : 'text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.04]'
-              }`
-            }
-          >
-            <Sun className="w-4 h-4 shrink-0 text-[#fbbf24]" />
-            <span>Community Share</span>
-          </NavLink>
-
-          <NavLink
             to="/share"
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-colors ${

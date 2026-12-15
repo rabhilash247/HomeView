@@ -6,8 +6,6 @@ import {
   Car,
   ChevronDown,
   ChevronUp,
-  Maximize2,
-  Minimize2,
   Moon,
   RotateCcw,
   Sun,
@@ -51,7 +49,6 @@ export interface ActiveCommunityFlow {
 }
 
 export interface Colony3DCardProps {
-  mode: 'full' | 'compact';
   nodes: CommunityNodeRow[];
   flows: ActiveCommunityFlow[];
   focusedNeighbourNodeId?: NodeId | null;
@@ -92,7 +89,6 @@ function mapNodeKeyToId(key: string): NodeId {
 }
 
 export function Colony3DCard({
-  mode,
   nodes,
   flows,
   focusedNeighbourNodeId = null,
@@ -100,7 +96,6 @@ export function Colony3DCard({
   onAskNeighbour,
   onSelectBuildingExternal,
 }: Colony3DCardProps) {
-  const isCompact = mode === 'compact';
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -108,8 +103,7 @@ export function Colony3DCard({
   const [tabHidden, setTabHidden] = useState(
     typeof document !== 'undefined' ? document.visibilityState === 'hidden' : false
   );
-  const [expanded, setExpanded] = useState(false);
-  const [liveFlowsOpen, setLiveFlowsOpen] = useState(!isCompact);
+  const [liveFlowsOpen, setLiveFlowsOpen] = useState(true);
 
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('overview');
   const [cameraNonce, setCameraNonce] = useState(0);
@@ -312,9 +306,7 @@ export function Colony3DCard({
   const selectedTelemetry = selectedNodeId ? telemetryById[selectedNodeId] : null;
   const stepDate = useMemo(() => new Date(), []);
 
-  const viewportHeightStyle: React.CSSProperties = isCompact
-    ? { height: expanded ? 640 : 360 }
-    : { height: 'clamp(420px, 62vh, 720px)' };
+  const viewportHeightStyle: React.CSSProperties = { height: 'clamp(420px, 62vh, 720px)' };
 
   const cycleLightMode = () => {
     setLightMode((m) => (m === 'day' ? 'midday' : m === 'midday' ? 'night' : 'day'));
@@ -323,28 +315,9 @@ export function Colony3DCard({
   return (
     <section
       ref={containerRef}
-      aria-label={isCompact ? 'Live colony view' : 'Community Share 3D colony view'}
+      aria-label="Energy Share 3D colony view"
       className="glass-panel rounded-[26px] border border-white/10 overflow-hidden shadow-[0_14px_32px_rgba(0,0,0,0.38)]"
     >
-      {isCompact && (
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5">
-          <div>
-            <h2 className="text-base font-semibold text-white">Live colony view</h2>
-            <p className="text-xs text-neutral-400">
-              See your shares, asks, and EV charging travel along the real street wires.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white hover:bg-white/[0.12] transition-colors cursor-pointer"
-          >
-            {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-            {expanded ? 'Compact' : 'Expand'}
-          </button>
-        </div>
-      )}
-
       <div
         ref={stageRef}
         tabIndex={0}
@@ -369,7 +342,7 @@ export function Colony3DCard({
               { id: 'my-house', label: 'My Home' },
               { id: 'ev-maple', label: 'EV Maple' },
               { id: 'ev-palm', label: 'EV Palm' },
-              ...(!isCompact ? [{ id: 'grid', label: 'Grid' }] : []),
+              { id: 'grid', label: 'Grid' },
             ] as Array<{ id: CameraPreset; label: string }>
           ).map((btn) => {
             const isActive = cameraPreset === btn.id && !selectedNodeId;
@@ -402,65 +375,63 @@ export function Colony3DCard({
           </button>
         </div>
 
-        {/* Top-right toggles (full mode) */}
-        {!isCompact && (
-          <div className="pointer-events-auto absolute right-3 top-3 z-20 flex flex-wrap items-center justify-end gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowFlows((v) => !v)}
-              aria-pressed={showFlows}
-              style={showFlows ? LIQUID_GLASS_ACTIVE_STYLE : LIQUID_GLASS_STYLE}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
-                showFlows
-                  ? 'border border-white/75 text-white'
-                  : 'border border-white/18 text-white/65 hover:text-white'
-              }`}
-            >
-              Flows
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowLabels((v) => !v)}
-              aria-pressed={showLabels}
-              style={showLabels ? LIQUID_GLASS_ACTIVE_STYLE : LIQUID_GLASS_STYLE}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
-                showLabels
-                  ? 'border border-white/75 text-white'
-                  : 'border border-white/18 text-white/65 hover:text-white'
-              }`}
-            >
-              Labels
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowAmbientFlows((v) => !v)}
-              aria-pressed={showAmbientFlows}
-              style={showAmbientFlows ? LIQUID_GLASS_ACTIVE_STYLE : LIQUID_GLASS_STYLE}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
-                showAmbientFlows
-                  ? 'border border-white/75 text-white'
-                  : 'border border-white/18 text-white/65 hover:text-white'
-              }`}
-            >
-              Neighbours&apos; flows
-            </button>
-            <button
-              type="button"
-              onClick={cycleLightMode}
-              style={LIQUID_GLASS_STYLE}
-              className="inline-flex items-center gap-1 rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white/90 hover:text-white hover:border-white/40 transition-all cursor-pointer"
-            >
-              {lightMode === 'night' ? (
-                <Moon className="h-3 w-3 text-blue-300" />
-              ) : lightMode === 'midday' ? (
-                <Sunset className="h-3 w-3 text-orange-300" />
-              ) : (
-                <Sun className="h-3 w-3 text-amber-300" />
-              )}
-              Light: {lightMode === 'day' ? 'Day' : lightMode === 'midday' ? 'Mid Day' : 'Night'}
-            </button>
-          </div>
-        )}
+        {/* Top-right toggles */}
+        <div className="pointer-events-auto absolute right-3 top-3 z-20 flex flex-wrap items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowFlows((v) => !v)}
+            aria-pressed={showFlows}
+            style={showFlows ? LIQUID_GLASS_ACTIVE_STYLE : LIQUID_GLASS_STYLE}
+            className={`rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
+              showFlows
+                ? 'border border-white/75 text-white'
+                : 'border border-white/18 text-white/65 hover:text-white'
+            }`}
+          >
+            Flows
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowLabels((v) => !v)}
+            aria-pressed={showLabels}
+            style={showLabels ? LIQUID_GLASS_ACTIVE_STYLE : LIQUID_GLASS_STYLE}
+            className={`rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
+              showLabels
+                ? 'border border-white/75 text-white'
+                : 'border border-white/18 text-white/65 hover:text-white'
+            }`}
+          >
+            Labels
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAmbientFlows((v) => !v)}
+            aria-pressed={showAmbientFlows}
+            style={showAmbientFlows ? LIQUID_GLASS_ACTIVE_STYLE : LIQUID_GLASS_STYLE}
+            className={`rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
+              showAmbientFlows
+                ? 'border border-white/75 text-white'
+                : 'border border-white/18 text-white/65 hover:text-white'
+            }`}
+          >
+            Neighbours&apos; flows
+          </button>
+          <button
+            type="button"
+            onClick={cycleLightMode}
+            style={LIQUID_GLASS_STYLE}
+            className="inline-flex items-center gap-1 rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white/90 hover:text-white hover:border-white/40 transition-all cursor-pointer"
+          >
+            {lightMode === 'night' ? (
+              <Moon className="h-3 w-3 text-blue-300" />
+            ) : lightMode === 'midday' ? (
+              <Sunset className="h-3 w-3 text-orange-300" />
+            ) : (
+              <Sun className="h-3 w-3 text-amber-300" />
+            )}
+            Light: {lightMode === 'day' ? 'Day' : lightMode === 'midday' ? 'Mid Day' : 'Night'}
+          </button>
+        </div>
 
         {/* Hover Tooltip (follows cursor with dark frosted glass for readability) */}
         {hoveredTelemetry && (() => {
@@ -586,28 +557,26 @@ export function Colony3DCard({
             <span>{captionText}</span>
           </div>
 
-          {!isCompact && (
-            <div
-              style={LIQUID_GLASS_STYLE}
-              className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-full border border-white/20 px-3.5 py-1.5 text-[11px] text-white/90"
-            >
-              {[
-                { label: 'Sharing', color: FLOW_COLORS.share },
-                { label: 'Received', color: FLOW_COLORS.receive },
-                { label: 'Grid', color: FLOW_COLORS['grid-export'] },
-                { label: 'EV stations', color: FLOW_COLORS.ev },
-                { label: 'Waiting', color: FLOW_COLORS.pending },
-              ].map((item) => (
-                <span key={item.label} className="inline-flex items-center gap-1">
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: item.color }}
-                  />
-                  <span>{item.label}</span>
-                </span>
-              ))}
-            </div>
-          )}
+          <div
+            style={LIQUID_GLASS_STYLE}
+            className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-full border border-white/20 px-3.5 py-1.5 text-[11px] text-white/90"
+          >
+            {[
+              { label: 'Sharing', color: FLOW_COLORS.share },
+              { label: 'Received', color: FLOW_COLORS.receive },
+              { label: 'Grid', color: FLOW_COLORS['grid-export'] },
+              { label: 'EV stations', color: FLOW_COLORS.ev },
+              { label: 'Waiting', color: FLOW_COLORS.pending },
+            ].map((item) => (
+              <span key={item.label} className="inline-flex items-center gap-1">
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span>{item.label}</span>
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 

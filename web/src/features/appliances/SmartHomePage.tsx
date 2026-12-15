@@ -13,12 +13,10 @@ import { GridSupportCard } from './GridSupportCard';
 import { SavingsCard } from './SavingsCard';
 import { ActivityLogCard } from './ActivityLogCard';
 import { HomeFlowTab } from '@/features/home-flow/HomeFlowTab';
-import { CommunityShareTab } from '@/features/community/CommunityShareTab';
 import { HomeSettingsTab } from '@/features/settings/HomeSettingsTab';
-import { useEnergyShare } from '@/features/energy-share/useEnergyShare';
 import type { FaultMode } from '@/lib/energyMath';
 
-type SmartHomeTab = 'appliances' | 'home-flow' | 'community' | 'settings';
+type SmartHomeTab = 'appliances' | 'home-flow' | 'settings';
 
 const TAB_HEADER: Record<SmartHomeTab, { title: string; subtitle: string }> = {
   appliances: {
@@ -28,10 +26,6 @@ const TAB_HEADER: Record<SmartHomeTab, { title: string; subtitle: string }> = {
   'home-flow': {
     title: 'Home Flow',
     subtitle: 'Live rooftop solar generation, battery dispatch & priority routing',
-  },
-  community: {
-    title: 'Community Share',
-    subtitle: 'Real-time neighbourhood microgrid flows & shared clean energy',
   },
   settings: {
     title: 'Settings',
@@ -51,7 +45,6 @@ export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartH
     home?.id,
     currentCarbon
   );
-  const { offersQuery } = useEnergyShare(home?.id);
 
   const appliances = appliancesQuery.data ?? [];
   const evAppliance = appliances.find((a) => a.type === 'ev');
@@ -148,10 +141,6 @@ export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartH
           faultMode={faultMode}
           onChangeFault={setFaultMode}
         />
-      )}
-
-      {activeTab === 'community' && (
-        <CommunityShareTab homeId={home?.id} recentOffers={offersQuery.data ?? []} />
       )}
 
       {activeTab === 'settings' && (

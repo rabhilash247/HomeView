@@ -61,19 +61,16 @@ export function EnergySharePage() {
     batteryCapacityKwh: home?.battery_capacity_kwh ?? 10,
   });
 
-  const activeFlows: ActiveCommunityFlow[] =
-    evKw > 0.05
-      ? [
-          {
-            id: 'ev-flow',
-            fromNodeKey: 'house-3',
-            toNodeKey: 'ev-maple',
-            kw: evKw,
-            kind: 'ev',
-            label: `My House is powering EV Station Maple at ${evKw.toFixed(1)} kW`,
-          },
-        ]
-      : [];
+  const activeFlows: ActiveCommunityFlow[] = offers
+    .filter((o) => o.status === 'accepted')
+    .map((o) => ({
+      id: o.id,
+      fromNodeKey: 'house-3',
+      toNodeKey: 'ev-maple',
+      kw: o.kw,
+      kind: 'sharing',
+      label: `My House is sharing ${o.kw.toFixed(1)} kW with ${o.counterparty_label}`,
+    }));
 
   return (
     <div className="max-w-[1200px] mx-auto p-4 md:p-6 lg:p-7 pb-24 flex flex-col gap-5">
@@ -113,7 +110,7 @@ export function EnergySharePage() {
         </Pill>
       </Card>
 
-      <Colony3DCard mode="compact" nodes={nodes} flows={activeFlows} />
+      <Colony3DCard nodes={nodes} flows={activeFlows} />
 
       <AutoSharingCard
         settings={settings}
