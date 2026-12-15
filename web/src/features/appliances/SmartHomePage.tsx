@@ -13,10 +13,9 @@ import { GridSupportCard } from './GridSupportCard';
 import { SavingsCard } from './SavingsCard';
 import { ActivityLogCard } from './ActivityLogCard';
 import { HomeFlowTab } from '@/features/home-flow/HomeFlowTab';
-import { HomeSettingsTab } from '@/features/settings/HomeSettingsTab';
 import type { FaultMode } from '@/lib/energyMath';
 
-type SmartHomeTab = 'appliances' | 'home-flow' | 'settings';
+type SmartHomeTab = 'appliances' | 'home-flow';
 
 const TAB_HEADER: Record<SmartHomeTab, { title: string; subtitle: string }> = {
   appliances: {
@@ -26,10 +25,6 @@ const TAB_HEADER: Record<SmartHomeTab, { title: string; subtitle: string }> = {
   'home-flow': {
     title: 'Home Flow',
     subtitle: 'Live rooftop solar generation, battery dispatch & priority routing',
-  },
-  settings: {
-    title: 'Settings',
-    subtitle: 'Home location, grid zone & HomeLink hardware connections',
   },
 };
 
@@ -67,7 +62,7 @@ export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartH
 
           <button
             type="button"
-            onClick={() => navigate('/home-settings')}
+            onClick={() => navigate('/settings/location')}
             className="glass-panel px-3 py-1.5 rounded-2xl border border-white/10 inline-flex items-center gap-2 text-xs text-neutral-200 hover:border-white/25 cursor-pointer"
           >
             <MapPin className="w-3.5 h-3.5 text-emerald-400" />
@@ -141,10 +136,6 @@ export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartH
           faultMode={faultMode}
           onChangeFault={setFaultMode}
         />
-      )}
-
-      {activeTab === 'settings' && (
-        <HomeSettingsTab home={home} carbonIntensity={currentCarbon} />
       )}
     </div>
   );

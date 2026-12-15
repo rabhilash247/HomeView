@@ -5,7 +5,7 @@ import { ThemeProvider } from '@/app/ThemeProvider';
 import { AppShell } from '@/app/AppShell';
 import { SmartHomePage } from '@/features/appliances/SmartHomePage';
 import { EnergySharePage } from '@/features/energy-share/EnergySharePage';
-import { AccountSettingsPage } from '@/features/settings/AccountSettingsPage';
+import { SettingsPage } from '@/features/settings/SettingsPage';
 
 export function App() {
   return (
@@ -18,8 +18,8 @@ export function App() {
                 <Route path="/" element={<SmartHomePage activeTab="appliances" />} />
                 <Route path="/home-flow" element={<SmartHomePage activeTab="home-flow" />} />
                 <Route path="/share" element={<EnergySharePage />} />
-                <Route path="/home-settings" element={<SmartHomePage activeTab="settings" />} />
-                <Route path="/settings" element={<AccountSettingsPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/settings/:section" element={<SettingsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </AppShell>
