@@ -1,6 +1,5 @@
-import { ArrowDownLeft, BatteryCharging, Share2, Sun, Users, Zap } from 'lucide-react';
+import { BatteryCharging, Sun, Users, Zap } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { GlassStatCard } from '@/components/ui/GlassStatCard';
 import { Pill } from '@/components/ui/Pill';
 import type { CommunityNodeRow } from './useCommunityQuery';
 import type { Database } from '@/lib/database.types';
@@ -24,7 +23,6 @@ export function CommunitySummary({ nodes, recentOffers }: CommunitySummaryProps)
   const cleanPct =
     energyUsedKw > 0 ? Math.max(0, Math.min(100, Math.round(((energyUsedKw - gridBoughtKw) / energyUsedKw) * 100))) : 0;
   const gridPct = 100 - cleanPct;
-  const scale = Math.max(16, solarMadeKw, energyUsedKw);
 
   return (
     <div className="flex flex-col gap-5">
@@ -42,45 +40,6 @@ export function CommunitySummary({ nodes, recentOffers }: CommunitySummaryProps)
           <span className="text-rose-400 font-medium">{gridPct}% from grid •</span>
         </div>
       </Card>
-
-      <div className="hv-glass-stat-grid">
-        <GlassStatCard
-          label="Solar made"
-          value={solarMadeKw.toFixed(1)}
-          unit="kW"
-          caption="making now"
-          ratio={solarMadeKw / scale}
-          accent="solar"
-          icon={<Sun className="w-[18px] h-[18px]" />}
-        />
-        <GlassStatCard
-          label="Energy used"
-          value={energyUsedKw.toFixed(1)}
-          unit="kW"
-          caption="using now"
-          ratio={energyUsedKw / scale}
-          accent="home"
-          icon={<Zap className="w-[18px] h-[18px]" />}
-        />
-        <GlassStatCard
-          label="Shared with neighbours"
-          value={sharedKw.toFixed(1)}
-          unit="kW"
-          caption="shared in society"
-          ratio={sharedKw / Math.max(6, solarMadeKw)}
-          accent="purple"
-          icon={<Share2 className="w-[18px] h-[18px]" />}
-        />
-        <GlassStatCard
-          label="Bought from grid"
-          value={gridBoughtKw.toFixed(1)}
-          unit="kW"
-          caption="bought from grid"
-          ratio={gridBoughtKw / Math.max(6, energyUsedKw)}
-          accent="grid"
-          icon={<ArrowDownLeft className="w-[18px] h-[18px]" />}
-        />
-      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <Card className="p-5 flex flex-col justify-between gap-4 border border-white/10">

@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { ArrowUpRight, BatteryCharging, HelpCircle, Home, Sun } from 'lucide-react';
+import { ArrowUpRight, HelpCircle } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { GlassStatCard } from '@/components/ui/GlassStatCard';
 import { Pill } from '@/components/ui/Pill';
 import { DateChip } from '@/app/DateChip';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
@@ -12,6 +11,7 @@ import { Colony3DCard, type ActiveCommunityFlow } from '@/features/community/Col
 import { computeMaxGiveableKw } from '@/lib/energyMath';
 import { useEnergyShare } from './useEnergyShare';
 import { AutoSharingCard } from './AutoSharingCard';
+import { CommunityStatCards } from './CommunityStatCards';
 import { ShareFormCard } from './ShareFormCard';
 import { AskEnergyCard } from './AskEnergyCard';
 import { SharingHistoryCard } from './SharingHistoryCard';
@@ -99,33 +99,7 @@ export function EnergySharePage() {
         </div>
       </header>
 
-      <div className="hv-glass-stat-grid-3">
-        <GlassStatCard
-          label="House use"
-          value={homeKw.toFixed(1)}
-          unit="kW"
-          ratio={homeKw / 6.0}
-          accent="home"
-          icon={<Home className="w-[18px] h-[18px]" />}
-        />
-        <GlassStatCard
-          label="Solar"
-          value={solarKw.toFixed(1)}
-          unit="kW"
-          ratio={solarKw / Math.max(1, home?.solar_capacity_kw ?? 5)}
-          accent="solar"
-          icon={<Sun className="w-[18px] h-[18px]" />}
-        />
-        <GlassStatCard
-          label="Battery"
-          value={String(Math.round(batteryPercent))}
-          unit="%"
-          caption={batteryKw > 0.05 ? `Charging ${batteryKw.toFixed(1)} kW` : 'Standby'}
-          ratio={batteryPercent / 100}
-          accent="battery"
-          icon={<BatteryCharging className="w-[18px] h-[18px]" />}
-        />
-      </div>
+      <CommunityStatCards nodes={nodes} offers={offers} />
 
       <Card className="px-4 py-3 flex items-center justify-between gap-3 border border-white/10">
         <span className="text-xs text-neutral-200">
