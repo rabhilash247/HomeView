@@ -24,6 +24,7 @@ import {
   type NodeTelemetry,
 } from './colony3d/types';
 import type { CommunityNodeRow } from './useCommunityQuery';
+import type { NeighbourRow } from '@/features/home-flow/useHomeFlow';
 
 const loadColonyScene = () =>
   import('./colony3d/ColonyScene3D').then((m) => ({ default: m.ColonyScene3D }));
@@ -50,6 +51,7 @@ export interface ActiveCommunityFlow {
 
 export interface Colony3DCardProps {
   nodes: CommunityNodeRow[];
+  neighbours?: NeighbourRow[];
   flows: ActiveCommunityFlow[];
   focusedNeighbourNodeId?: NodeId | null;
   onShareWithNeighbour?: (neighbourId: string, neighbourName: string) => void;
@@ -90,6 +92,7 @@ function mapNodeKeyToId(key: string): NodeId {
 
 export function Colony3DCard({
   nodes,
+  neighbours = [],
   flows,
   focusedNeighbourNodeId = null,
   onShareWithNeighbour,
@@ -188,12 +191,22 @@ export function Colony3DCard({
       byKey.set(mapNodeKeyToId(n.node_key), n);
     }
 
+    const neighbourByHouseLabel = new Map<string, string>();
+    for (const nb of neighbours) {
+      if (nb.house_label && nb.display_name) {
+        neighbourByHouseLabel.set(nb.house_label.toLowerCase(), nb.display_name);
+      }
+    }
+
     for (const h of DEFAULT_COLONY_LAYOUT.houses) {
       const dbNode = byKey.get(h.id);
+      const houseLabel = dbNode?.label || `House ${h.houseNumber}`;
+      const liveNeighbourName = neighbourByHouseLabel.get(houseLabel.toLowerCase());
+      const resolvedOwner = liveNeighbourName || dbNode?.owner_name;
       const displayName = h.isMyHouse
         ? 'My Home'
-        : dbNode?.owner_name
-          ? `${dbNode.owner_name} (${dbNode.label})`
+        : resolvedOwner
+          ? `${resolvedOwner} (${houseLabel})`
           : dbNode?.label || h.defaultName;
       names[h.id] = displayName;
 
@@ -257,7 +270,7 @@ export function Colony3DCard({
     };
 
     return { telemetryById: telemetry, nodeNames: names };
-  }, [nodes, liveFlows]);
+  }, [nodes, neighbours, liveFlows]);
 
   const handleSelectNode = (id: NodeId | null) => {
     setSelectedNodeId(id);

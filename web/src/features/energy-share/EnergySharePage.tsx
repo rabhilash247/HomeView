@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { ArrowUpRight, HelpCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowUpRight, HelpCircle, Wallet } from 'lucide-react';
+import { formatPaiseInr, getWalletService } from '@/services/wallet';
 import { Card } from '@/components/ui/Card';
 import { Pill } from '@/components/ui/Pill';
 import { DateChip } from '@/app/DateChip';
-import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { useHomeQuery } from '@/features/settings/useHomeQuery';
 import { useHomeFlow } from '@/features/home-flow/useHomeFlow';
 import { useCommunityQuery } from '@/features/community/useCommunityQuery';
@@ -18,7 +19,30 @@ import { SharingHistoryCard } from './SharingHistoryCard';
 import { EnergyShareHelpModal, type HelpModalView } from './EnergyShareHelpModal';
 
 export function EnergySharePage() {
+  const navigate = useNavigate();
   const [helpView, setHelpView] = useState<HelpModalView>(null);
+  const [walletAvailablePaise, setWalletAvailablePaise] = useState<number | null>(null);
+  const walletService = getWalletService();
+
+  useEffect(() => {
+    let active = true;
+    const load = () => {
+      walletService
+        .getBalances()
+        .then((b) => {
+          if (active) setWalletAvailablePaise(b.availablePaise);
+        })
+        .catch(() => {
+          // ignore
+        });
+    };
+    load();
+    const unsub = walletService.subscribe?.(load);
+    return () => {
+      active = false;
+      unsub?.();
+    };
+  }, [walletService]);
   const { data: home } = useHomeQuery();
   const {
     readingsQuery,
@@ -53,6 +77,11 @@ export function EnergySharePage() {
   const offers = offersQuery.data ?? [];
   const requests = requestsQuery.data ?? [];
 
+  useEffect(() => {
+    if (!offersQuery.data && !requestsQuery.data) return;
+    void walletService.syncFromAppShares?.(offersQuery.data ?? [], requestsQuery.data ?? []);
+  }, [offersQuery.data, requestsQuery.data, walletService]);
+
   const maxGiveableKw = computeMaxGiveableKw({
     solarKw,
     homeKw,
@@ -82,7 +111,19 @@ export function EnergySharePage() {
           </p>
         </div>
         <div className="flex items-center gap-2.5">
-          <NotificationBell homeId={home?.id} />
+          <button
+            type="button"
+            onClick={() => navigate('/wallet')}
+            className="h-[46px] px-3.5 rounded-2xl glass-panel border border-white/10 inline-flex items-center gap-2 text-xs font-medium text-neutral-100 hover:border-white/25 hover:bg-white/[0.08] transition-colors cursor-pointer tabular-nums"
+          >
+            <Wallet className="w-4 h-4 text-[#34c759]" />
+            <span>
+              Wallet{' '}
+              {walletAvailablePaise !== null
+                ? formatPaiseInr(walletAvailablePaise)
+                : '—'}
+            </span>
+          </button>
           <DateChip />
           <button
             type="button"
@@ -110,7 +151,7 @@ export function EnergySharePage() {
         </Pill>
       </Card>
 
-      <Colony3DCard nodes={nodes} flows={activeFlows} />
+      <Colony3DCard nodes={nodes} neighbours={neighbours} flows={activeFlows} />
 
       <AutoSharingCard
         settings={settings}
@@ -142,6 +183,8 @@ export function EnergySharePage() {
         neighbours={neighbours}
         solarKw={solarKw}
         homeKw={homeKw}
+        walletAvailablePaise={walletAvailablePaise}
+        walletIsSandbox={walletService.mode === 'sandbox'}
         onAskEnergy={(payload) => createRequestMutation.mutate(payload)}
       />
 

@@ -43,7 +43,7 @@ function createLocalNeighbours(): NeighbourRow[] {
     { id: 'n-rahat', home_id: 'local', neighbour_home_id: null, display_name: 'Rahat', house_label: 'House 4', lane: 'Palm', is_favourite: false, distance_m: 30, current_need_kw: 0, current_extra_kw: 1.4 },
     { id: 'n-sunny', home_id: 'local', neighbour_home_id: null, display_name: 'Sunny', house_label: 'House 7', lane: 'Palm', is_favourite: false, distance_m: 45, current_need_kw: 0, current_extra_kw: 1.8 },
     { id: 'n-venu', home_id: 'local', neighbour_home_id: null, display_name: 'Venu', house_label: 'House 8', lane: 'Palm', is_favourite: false, distance_m: 65, current_need_kw: 0.9, current_extra_kw: 0 },
-    { id: 'n-pavani', home_id: 'local', neighbour_home_id: null, display_name: 'Pavani', house_label: 'House 6', lane: 'Palm', is_favourite: false, distance_m: 70, current_need_kw: 0.4, current_extra_kw: 0 },
+    { id: 'n-pavani', home_id: 'local', neighbour_home_id: null, display_name: 'Ram Charan', house_label: 'House 6', lane: 'Palm', is_favourite: false, distance_m: 70, current_need_kw: 0.4, current_extra_kw: 0 },
     { id: 'n-ganesh', home_id: 'local', neighbour_home_id: null, display_name: 'Ganesh', house_label: 'House 1', lane: 'Maple', is_favourite: false, distance_m: 85, current_need_kw: 1.2, current_extra_kw: 0 },
     { id: 'n-sushanth', home_id: 'local', neighbour_home_id: null, display_name: 'Sushanth', house_label: 'House 5', lane: 'Palm', is_favourite: false, distance_m: 110, current_need_kw: 1.5, current_extra_kw: 0 },
   ];
@@ -148,21 +148,58 @@ export function useHomeFlow(homeId: string | undefined) {
 
   const renameNeighbourMutation = useMutation({
     mutationFn: async (params: { id: string; display_name: string }) => {
+      const cleanName = params.display_name.trim();
+      if (!cleanName) return;
       if (!isSupabaseConfigured || !supabase) {
         setLocalNeighbours((prev) =>
-          prev.map((n) => (n.id === params.id ? { ...n, display_name: params.display_name } : n))
+          prev.map((n) => (n.id === params.id ? { ...n, display_name: cleanName } : n))
         );
         return;
       }
-      const { error } = await supabase
-        .from('neighbours')
-        .update({ display_name: params.display_name })
-        .eq('id', params.id);
-      if (error) throw error;
+      const { error } = await (
+        supabase as unknown as {
+          rpc: (fn: string, args: Record<string, unknown>) => Promise<{ error: Error | null }>;
+        }
+      ).rpc('rename_neighbour_atomic', {
+        p_neighbour_id: params.id,
+        p_new_name: cleanName,
+      });
+      if (error) {
+        // Fallback if RPC isn't available
+        const { error: fallbackErr } = await supabase
+          .from('neighbours')
+          .update({ display_name: cleanName })
+          .eq('id', params.id);
+        if (fallbackErr) throw fallbackErr;
+      }
+    },
+    onMutate: async (params) => {
+      if (!isSupabaseConfigured || !homeId) return;
+      const cleanName = params.display_name.trim();
+      if (!cleanName) return;
+      await queryClient.cancelQueries({ queryKey: ['neighbours', homeId] });
+      const prev = queryClient.getQueryData<NeighbourRow[]>(['neighbours', homeId]);
+      if (prev) {
+        queryClient.setQueryData<NeighbourRow[]>(
+          ['neighbours', homeId],
+          prev.map((n) => (n.id === params.id ? { ...n, display_name: cleanName } : n))
+        );
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev && homeId) {
+        queryClient.setQueryData(['neighbours', homeId], ctx.prev);
+      }
     },
     onSettled: () => {
       if (!isSupabaseConfigured || !homeId) return;
+      // Atomically refresh every view that displays neighbour names across the app
       queryClient.invalidateQueries({ queryKey: ['neighbours', homeId] });
+      queryClient.invalidateQueries({ queryKey: ['community-nodes'] });
+      queryClient.invalidateQueries({ queryKey: ['share-offers'] });
+      queryClient.invalidateQueries({ queryKey: ['share-requests'] });
+      queryClient.invalidateQueries({ queryKey: ['incoming-requests'] });
     },
   });
 

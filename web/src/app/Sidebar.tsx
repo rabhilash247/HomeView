@@ -12,6 +12,7 @@ import {
   Share2,
   SlidersHorizontal,
   Sun,
+  Wallet,
   Zap,
 } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
@@ -114,6 +115,20 @@ export function Sidebar({
           >
             <Share2 className="w-4 h-4 shrink-0" />
             <span>Energy Share</span>
+          </NavLink>
+
+          <NavLink
+            to="/wallet"
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-colors ${
+                isActive
+                  ? 'bg-white/10 text-white'
+                  : 'text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.04]'
+              }`
+            }
+          >
+            <Wallet className="w-4 h-4 shrink-0" />
+            <span>Wallet</span>
           </NavLink>
         </nav>
       </div>

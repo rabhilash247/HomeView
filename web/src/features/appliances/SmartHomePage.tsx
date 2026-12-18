@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import { DateChip } from '@/app/DateChip';
-import { NotificationBell } from '@/features/notifications/NotificationBell';
+import { supabase } from '@/lib/supabase';
 import { useHomeQuery } from '@/features/settings/useHomeQuery';
 import { useGridStatus } from '@/features/grid-status/useGridStatus';
 import { GridStatusCard } from '@/features/grid-status/GridStatusCard';
@@ -33,6 +33,20 @@ export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartH
   const [faultMode, setFaultMode] = useState<FaultMode>('none');
 
   const { data: home } = useHomeQuery();
+
+  const handleChangeFault = (next: FaultMode) => {
+    setFaultMode(next);
+    if (next !== 'none' && supabase && home?.id) {
+      const label = next.replace(/_/g, ' ');
+      void supabase.functions.invoke('send-alert', {
+        body: {
+          home_id: home.id,
+          subject: `HomeView Solar Fault Alert: ${label}`,
+          message: `CRITICAL: Solar fault (${label}) detected at ${home.name}. Open HomeView → Home Flow to inspect and clear.`,
+        },
+      });
+    }
+  };
   const gridStatus = useGridStatus(home?.grid_zone);
   const currentCarbon = gridStatus.data?.current?.carbon_intensity ?? null;
 
@@ -74,12 +88,6 @@ export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartH
         </div>
 
         <div className="flex items-center gap-2.5">
-          <NotificationBell
-            homeId={home?.id}
-            activeFaultLabel={faultMode !== 'none' ? faultMode.replace(/_/g, ' ') : null}
-            onClearFault={() => setFaultMode('none')}
-            onOpenHomeFlow={() => navigate('/home-flow')}
-          />
           <DateChip />
         </div>
       </header>
@@ -134,7 +142,7 @@ export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartH
           batteryCapacityKwh={home?.battery_capacity_kwh ?? 10.0}
           evKw={evKw}
           faultMode={faultMode}
-          onChangeFault={setFaultMode}
+          onChangeFault={handleChangeFault}
         />
       )}
     </div>

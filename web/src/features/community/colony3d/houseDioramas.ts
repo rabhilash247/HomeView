@@ -606,7 +606,7 @@ export function buildHouseE(spec: HouseSpec): BuiltDioramaGeometry {
 }
 
 /**
- * house-F (Slot: House 6 / Pavani):
+ * house-F (Slot: House 6 / Ram Charan):
  * Beige house with two pitched solar roofs, wooden deck, timber pergola, stone patio with
  * dining set, small pool, conical topiary and flower hedges.
  */

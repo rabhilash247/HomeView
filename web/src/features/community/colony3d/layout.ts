@@ -225,7 +225,7 @@ export function buildColonyLayout(seed = 202604): ColonyLayout {
       hasEvCharger: true,
       hasCar: false,
     },
-    // South row: x = -39 House 5 (Sushanth), x = -13 House 6 (Pavani), x = 13 House 7 (Sunny), x = 39 House 8 (Venu)
+    // South row: x = -39 House 5 (Sushanth), x = -13 House 6 (Ram Charan), x = 13 House 7 (Sunny), x = 39 House 8 (Venu)
     {
       id: 'house-5',
       houseNumber: 5,
@@ -247,7 +247,7 @@ export function buildColonyLayout(seed = 202604): ColonyLayout {
       houseNumber: 6,
       sunCircleHomeId: 'palm_3',
       neighbourId: 'n_pavani',
-      defaultName: 'Pavani (House 6)',
+      defaultName: 'Ram Charan (House 6)',
       isMyHouse: false,
       style: 'A',
       row: 'south',

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowDownLeft, Clock } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Slider } from '@/components/ui/Slider';
@@ -11,6 +12,8 @@ interface AskEnergyCardProps {
   neighbours: NeighbourRow[];
   solarKw: number;
   homeKw: number;
+  walletAvailablePaise?: number | null;
+  walletIsSandbox?: boolean;
   onAskEnergy: (payload: {
     target_home_id: string;
     counterparty_label: string;
@@ -29,8 +32,11 @@ export function AskEnergyCard({
   neighbours,
   solarKw,
   homeKw,
+  walletAvailablePaise = null,
+  walletIsSandbox = true,
   onAskEnergy,
 }: AskEnergyCardProps) {
+  const navigate = useNavigate();
   const bounds = getPriceBounds();
   const [target, setTarget] = useState('Anyone nearby');
   const [kw, setKw] = useState(1.0);
@@ -41,6 +47,9 @@ export function AskEnergyCard({
   const [note, setNote] = useState('');
 
   const { payRs, saveRs } = estimateAskSavings(kw, durationMin, price);
+  const estimatedCostPaise = Math.round(payRs * 100);
+  const insufficientWallet =
+    walletAvailablePaise !== null && walletAvailablePaise < estimatedCostPaise;
   const startDate = new Date(
     Date.now() + (when === 'in_1h' ? 3_600_000 : when === 'evening' ? 7_200_000 : 0)
   );
@@ -233,14 +242,27 @@ export function AskEnergyCard({
         </p>
       )}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
+          disabled={insufficientWallet}
           onClick={handleSubmit}
-          className="px-6 h-11 rounded-full bg-white hover:bg-neutral-200 text-black text-xs font-semibold cursor-pointer"
+          className="px-6 h-11 rounded-full bg-white hover:bg-neutral-200 text-black text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Ask for energy
         </button>
+        {insufficientWallet && (
+          <div className="flex items-center gap-2 text-xs text-[#ffb020]">
+            <span>Add money to ask for energy</span>
+            <button
+              type="button"
+              onClick={() => navigate('/wallet')}
+              className="underline text-white hover:text-neutral-200 font-medium cursor-pointer"
+            >
+              {walletIsSandbox ? 'Add money' : 'Open Wallet'}
+            </button>
+          </div>
+        )}
         <button
           type="button"
           onClick={() => {

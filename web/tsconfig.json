@@ -23,5 +23,6 @@
       "zod": ["./node_modules/zod"]
     }
   },
-  "include": ["src", "../shared"]
+  "include": ["src", "../shared"],
+  "exclude": ["src/**/*.test.ts", "../shared/**/*.test.ts"]
 }

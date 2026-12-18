@@ -78,7 +78,9 @@ export function AccountSettingsSection() {
                 disabled
                 className="h-10 px-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] text-sm text-neutral-400 cursor-not-allowed"
               />
-              <span className="text-[11px] text-neutral-500">Contact us to change your email.</span>
+              <span className="text-[11px] text-neutral-500">
+                Contact us to change your email. Real-time alerts &amp; Wallet OTPs are sent here.
+              </span>
             </label>
 
             <label className="flex flex-col gap-1.5 text-xs text-neutral-300">
