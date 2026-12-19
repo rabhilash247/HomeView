@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { useLanguage, type AppLanguage } from '@/lib/i18n';
 import { LivingOrb } from './LivingOrb';
 import { EmojiPicker } from './EmojiPicker';
 import { FormattedReply } from './FormattedReply';
@@ -35,14 +36,129 @@ interface ChatMessage {
   timestamp?: string;
 }
 
-const SUGGESTED_QUERIES = [
-  'Report a data problem 🗓️',
-  'When is the cleanest time today? ☀️',
-  'Tell me about Rehan (House 2) 🏡',
-  'Check EV charging ⚡',
-  "What's the grid frequency? 📈",
-  'Community battery status 🔋',
-];
+const SPEECH_LOCALE: Record<AppLanguage, string> = {
+  en: 'en-IN',
+  hi: 'hi-IN',
+  te: 'te-IN',
+  kn: 'kn-IN',
+};
+
+const CHAT_COPY: Record<
+  AppLanguage,
+  {
+    title: string;
+    subtitle: string;
+    clearHistory: string;
+    welcome: (area: string) => string;
+    suggestedLabel: string;
+    suggestedQueries: string[];
+    typing: string;
+    listening: string;
+    stop: string;
+    placeholder: string;
+    justNow: string;
+    aiAgent: string;
+    notConfigured: string;
+    unavailable: string;
+  }
+> = {
+  en: {
+    title: 'Home Assistance',
+    subtitle: 'The team can also help',
+    clearHistory: 'Clear history',
+    welcome: (area) =>
+      `Hi there! You're speaking with Home Assistance AI. I'm well trained on your SmartHome appliances, Neighbor Share peer-to-peer trading in ${area}, and the live 50.00 Hz National Grid Network.`,
+    suggestedLabel: 'Suggested Queries',
+    suggestedQueries: [
+      'Report a data problem 🗓️',
+      'When is the cleanest time today? ☀️',
+      'Tell me about Rehan (House 2) 🏡',
+      'Check EV charging ⚡',
+      "What's the grid frequency? 📈",
+      'Community battery status 🔋',
+    ],
+    typing: 'Home Assistance is typing...',
+    listening: 'Listening... speak now',
+    stop: 'Stop',
+    placeholder: 'Message...',
+    justNow: 'Just now',
+    aiAgent: 'Home Assistance · AI Agent',
+    notConfigured: 'Not configured: connect Supabase to enable Home Assistance.',
+    unavailable: 'Assistant unavailable. Please sign in and verify the `assistant` Edge Function is active.',
+  },
+  hi: {
+    title: 'होम असिस्टेंस',
+    subtitle: 'टीम भी मदद कर सकती है',
+    clearHistory: 'चैट इतिहास साफ़ करें',
+    welcome: (area) =>
+      `नमस्ते! आप होम असिस्टेंस AI से बात कर रहे हैं। मैं आपके स्मार्ट होम उपकरणों, ${area} में पड़ोसी ऊर्जा साझाकरण और लाइव 50.00 Hz नेशनल ग्रिड नेटवर्क के बारे में मदद कर सकता हूँ।`,
+    suggestedLabel: 'सुझाए गए प्रश्न',
+    suggestedQueries: [
+      'डेटा समस्या रिपोर्ट करें 🗓️',
+      'आज बिजली उपयोग का सबसे स्वच्छ समय कब है? ☀️',
+      'Rehan (House 2) के बारे में बताएं 🏡',
+      'ईवी चार्जिंग जांचें ⚡',
+      'ग्रिड फ़्रीक्वेंसी क्या है? 📈',
+      'कम्युनिटी बैटरी स्थिति 🔋',
+    ],
+    typing: 'होम असिस्टेंस टाइप कर रहा है...',
+    listening: 'सुन रहा है... अब बोलें',
+    stop: 'रोकें',
+    placeholder: 'संदेश लिखें...',
+    justNow: 'अभी',
+    aiAgent: 'होम असिस्टेंस · AI एजेंट',
+    notConfigured: 'कॉन्फ़िगर नहीं है: होम असिस्टेंस चालू करने के लिए Supabase जोड़ें।',
+    unavailable: 'असिस्टेंट उपलब्ध नहीं है। कृपया साइन इन करें और पुनः प्रयास करें।',
+  },
+  te: {
+    title: 'హోమ్ అసిస్టెన్స్',
+    subtitle: 'టీమ్ కూడా సహాయం చేయగలదు',
+    clearHistory: 'చరిత్రను తొలగించండి',
+    welcome: (area) =>
+      `నమస్కారం! మీరు హోమ్ అసిస్టెన్స్ AI తో మాట్లాడుతున్నారు. మీ స్మార్ట్ హోమ్ పరికరాలు, ${area} లోని పొరుగువారి ఎనర్జీ షేరింగ్ మరియు లైవ్ 50.00 Hz నేషనల్ గ్రిడ్ నెట్‌వర్క్ గురించి నేను సహాయం చేయగలను.`,
+    suggestedLabel: 'సూచించిన ప్రశ్నలు',
+    suggestedQueries: [
+      'డేటా సమస్యను నివేదించండి 🗓️',
+      'ఈరోజు అత్యంత శుభ్రమైన సమయం ఎప్పుడు? ☀️',
+      'Rehan (House 2) గురించి చెప్పండి 🏡',
+      'ఈవీ ఛార్జింగ్ తనిఖీ చేయండి ⚡',
+      'గ్రిడ్ ఫ్రీక్వెన్సీ ఎంత? 📈',
+      'కమ్యూనిటీ బ్యాటరీ స్థితి 🔋',
+    ],
+    typing: 'హోమ్ అసిస్టెన్స్ టైప్ చేస్తోంది...',
+    listening: 'వింటోంది... ఇప్పుడు మాట్లాడండి',
+    stop: 'ఆపండి',
+    placeholder: 'సందేశం రాయండి...',
+    justNow: 'ఇప్పుడే',
+    aiAgent: 'హోమ్ అసిస్టెన్స్ · AI ఏజెంట్',
+    notConfigured: 'కాన్ఫిగర్ చేయబడలేదు: హోమ్ అసిస్టెన్స్ కోసం Supabase కనెక్ట్ చేయండి.',
+    unavailable: 'అసిస్టెంట్ అందుబాటులో లేదు. దయచేసి సైన్ ఇన్ చేసి మళ్ళీ ప్రయత్నించండి.',
+  },
+  kn: {
+    title: 'ಹೋಮ್ ಅಸಿಸ್ಟೆನ್ಸ್',
+    subtitle: 'ತಂಡವೂ ಸಹಾಯ ಮಾಡಬಹುದು',
+    clearHistory: 'ಇತಿಹಾಸ ಅಳಿಸಿ',
+    welcome: (area) =>
+      `ನಮಸ್ಕಾರ! ನೀವು ಹೋಮ್ ಅಸಿಸ್ಟೆನ್ಸ್ AI ಜೊತೆ ಮಾತನಾಡುತ್ತಿದ್ದೀರಿ. ನಿಮ್ಮ ಸ್ಮಾರ್ಟ್ ಹೋಮ್ ಉಪಕರಣಗಳು, ${area} ನಲ್ಲಿ ನೆರೆಹೊರೆಯವರ ಎನರ್ಜಿ ಶೇರಿಂಗ್ ಮತ್ತು ಲೈವ್ 50.00 Hz ನ್ಯಾಷನಲ್ ಗ್ರಿಡ್ ನೆಟ್‌ವರ್ಕ್ ಬಗ್ಗೆ ನಾನು ಸಹಾಯ ಮಾಡಬಲ್ಲೆ.`,
+    suggestedLabel: 'ಸೂಚಿಸಿದ ಪ್ರಶ್ನೆಗಳು',
+    suggestedQueries: [
+      'ಡೇಟಾ ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ 🗓️',
+      'ಇಂದು ಅತ್ಯಂತ ಸ್ವಚ್ಛ ಸಮಯ ಯಾವಾಗ? ☀️',
+      'Rehan (House 2) ಬಗ್ಗೆ ತಿಳಿಸಿ 🏡',
+      'ಇವಿ ಚಾರ್ಜಿಂಗ್ ಪರಿಶೀಲಿಸಿ ⚡',
+      'ಗ್ರಿಡ್ ಫ್ರೀಕ್ವೆನ್ಸಿ ಎಷ್ಟು? 📈',
+      'ಸಮುದಾಯ ಬ್ಯಾಟರಿ ಸ್ಥಿತಿ 🔋',
+    ],
+    typing: 'ಹೋಮ್ ಅಸಿಸ್ಟೆನ್ಸ್ ಟೈಪ್ ಮಾಡುತ್ತಿದೆ...',
+    listening: 'ಆಲಿಸುತ್ತಿದೆ... ಈಗ ಮಾತನಾಡಿ',
+    stop: 'ನಿಲ್ಲಿಸಿ',
+    placeholder: 'ಸಂದೇಶ ಬರೆಯಿರಿ...',
+    justNow: 'ಈಗಷ್ಟೇ',
+    aiAgent: 'ಹೋಮ್ ಅಸಿಸ್ಟೆನ್ಸ್ · AI ಏಜೆಂಟ್',
+    notConfigured: 'ಕಾನ್ಫಿಗರ್ ಆಗಿಲ್ಲ: ಹೋಮ್ ಅಸಿಸ್ಟೆನ್ಸ್ ಸಕ್ರಿಯಗೊಳಿಸಲು Supabase ಸಂಪರ್ಕಿಸಿ.',
+    unavailable: 'ಅಸಿಸ್ಟೆಂಟ್ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಸೈನ್ ಇನ್ ಮಾಡಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  },
+};
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -57,6 +173,8 @@ interface ChatPanelProps {
 }
 
 export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
+  const { language } = useLanguage();
+  const copy = CHAT_COPY[language];
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -71,6 +189,7 @@ export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
   const scrollEndRef = useRef<HTMLDivElement>(null);
 
   const { listening, error: micError, toggle: toggleMic, stop: stopMic, clearError } = useSpeechToText({
+    lang: SPEECH_LOCALE[language],
     onTranscript: (spoken) => {
       setInput((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken));
       textInputRef.current?.focus();
@@ -173,8 +292,8 @@ export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
           {
             id: `a-${Date.now()}`,
             role: 'assistant',
-            content: 'Not configured: connect Supabase to enable Home Assistance.',
-            timestamp: 'Just now',
+            content: copy.notConfigured,
+            timestamp: copy.justNow,
           },
         ]);
         return;
@@ -185,12 +304,13 @@ export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
           message: promptForModel,
           history: nextHistory.slice(-10).map((m) => ({ role: m.role, content: m.content })),
           context,
+          language,
         },
       });
 
       const reply = error
-        ? 'Assistant unavailable. Please sign in and verify the `assistant` Edge Function is active.'
-        : data?.reply ?? 'No response returned.';
+        ? copy.unavailable
+        : data?.reply ?? copy.unavailable;
 
       setMessages((prev) => [
         ...prev,
@@ -199,7 +319,7 @@ export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
           role: 'assistant',
           content: reply,
           suggestedChips: data?.suggested_chips ?? [],
-          timestamp: 'Just now',
+          timestamp: copy.justNow,
         },
       ]);
     } finally {
@@ -228,8 +348,8 @@ export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
           </button>
           <LivingOrb size="sm" thinking={sending} />
           <div>
-            <p className="text-xs font-semibold text-white">Home Assistance</p>
-            <p className="text-[10px] text-neutral-400">The team can also help</p>
+            <p className="text-xs font-semibold text-white">{copy.title}</p>
+            <p className="text-[10px] text-neutral-400">{copy.subtitle}</p>
           </div>
         </div>
 
@@ -260,7 +380,7 @@ export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-red-400 hover:bg-red-500/10 cursor-pointer transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                Clear history
+                {copy.clearHistory}
               </button>
             </div>
           )}
@@ -271,16 +391,15 @@ export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
         {messages.length === 0 ? (
           <>
             <div className="p-3.5 rounded-2xl bg-[#1e2026] text-xs text-neutral-200 leading-relaxed">
-              Hi there! You&apos;re speaking with <strong>Home Assistance</strong> AI. I&apos;m well
-              trained on your SmartHome appliances, Neighbor Share peer-to-peer trading in{' '}
-              {context.location_label ? context.location_label.split(',')[0] : 'Mahalakshmi Layout'},
-              and the live 50.00 Hz National Grid Network.
+              {copy.welcome(
+                context.location_label ? context.location_label.split(',')[0] ?? 'Mahalakshmi Layout' : 'Mahalakshmi Layout'
+              )}
             </div>
             <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 mt-2">
-              Suggested Queries
+              {copy.suggestedLabel}
             </p>
             <div className="flex flex-wrap gap-2">
-              {SUGGESTED_QUERIES.map((q) => (
+              {copy.suggestedQueries.map((q) => (
                 <button
                   key={q}
                   type="button"
@@ -338,7 +457,7 @@ export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
 
                 {msg.role === 'assistant' && (
                   <span className="px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] text-[10.5px] text-neutral-500">
-                    Home Assistance · AI Agent · {msg.timestamp ?? 'Just now'}
+                    {copy.aiAgent} · {msg.timestamp ?? copy.justNow}
                   </span>
                 )}
 
@@ -362,7 +481,7 @@ export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
         )}
         {sending && (
           <div className="self-start px-3.5 py-2 rounded-2xl bg-[#1f2128] text-[11px] text-neutral-400">
-            Home Assistance is typing...
+            {copy.typing}
           </div>
         )}
         <div ref={scrollEndRef} />
@@ -384,10 +503,10 @@ export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
           <div className="mb-2 px-3 py-1.5 rounded-xl bg-red-500/10 border border-red-500/25 text-[11px] text-red-300 flex items-center justify-between">
             <span className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />
-              Listening... speak now
+              {copy.listening}
             </span>
             <button type="button" onClick={stopMic} className="text-[11px] underline cursor-pointer">
-              Stop
+              {copy.stop}
             </button>
           </div>
         )}
@@ -424,7 +543,7 @@ export function ChatPanel({ open, onClose, context }: ChatPanelProps) {
             ref={textInputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Message..."
+            placeholder={copy.placeholder}
             className="w-full bg-transparent text-xs text-white placeholder:text-neutral-500 focus:outline-none"
           />
           <input

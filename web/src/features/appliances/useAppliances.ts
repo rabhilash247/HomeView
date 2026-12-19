@@ -15,6 +15,8 @@ function createLocalPreviewAppliances(): ApplianceRow[] {
     { id: 'local-dishwasher', home_id: 'local', type: 'dishwasher', name: 'Dishwasher', rated_kw: 1.4, power_on: true, auto_mode: true, grid_responsive: true, updated_at: now },
     { id: 'local-ac', home_id: 'local', type: 'ac', name: 'Air Conditioner', rated_kw: 2.2, power_on: true, auto_mode: false, grid_responsive: false, updated_at: now },
     { id: 'local-pump', home_id: 'local', type: 'pump', name: 'Pool / Water Pump', rated_kw: 1.1, power_on: true, auto_mode: true, grid_responsive: true, updated_at: now },
+    { id: 'local-light', home_id: 'local', type: 'light', name: 'Light', rated_kw: 0.15, power_on: true, auto_mode: true, grid_responsive: true, updated_at: now },
+    { id: 'local-fan', home_id: 'local', type: 'fan', name: 'Fan', rated_kw: 0.08, power_on: true, auto_mode: true, grid_responsive: true, updated_at: now },
   ];
 }
 
@@ -34,7 +36,6 @@ const LOCAL_PREVIEW_SAVINGS = {
   estimated_savings_rs: 1656,
   tree_offset: 2.1,
   energy_shifted_kwh: 38.5,
-  events_helped: 14,
 };
 
 export function useAppliances(homeId: string | undefined, currentCarbon: number | null) {

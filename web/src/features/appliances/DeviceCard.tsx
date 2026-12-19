@@ -1,4 +1,5 @@
-import { Flame, Shirt, Sparkles, Waves, Wind, Zap } from 'lucide-react';
+import { Fan, Flame, Lightbulb, Shirt, Sparkles, Waves, Wind, Zap } from 'lucide-react';
+import { translateDeviceName, useLanguage } from '@/lib/i18n';
 import type { ApplianceRow } from './useAppliances';
 
 interface DeviceCardProps {
@@ -18,12 +19,18 @@ function ApplianceIcon({ type }: { type: string }) {
       return <Sparkles className="w-5 h-5 text-sky-400" />;
     case 'ac':
       return <Wind className="w-5 h-5 text-[#60a5fa]" />;
+    case 'light':
+      return <Lightbulb className="w-5 h-5 text-amber-300" />;
+    case 'fan':
+      return <Fan className="w-5 h-5 text-sky-300" />;
     default:
       return <Waves className="w-5 h-5 text-teal-400" />;
   }
 }
 
 export function DeviceCard({ appliance, onToggle }: DeviceCardProps) {
+  const { t } = useLanguage();
+  const displayName = translateDeviceName(appliance.type, appliance.name, t);
   return (
     <div className="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-white/10 hover:border-white/20 transition-all">
       <div className="flex items-start justify-between gap-2">
@@ -33,7 +40,7 @@ export function DeviceCard({ appliance, onToggle }: DeviceCardProps) {
           </div>
           <div className="min-w-0">
             <h4 className="text-[13.5px] font-semibold text-white leading-tight truncate">
-              {appliance.name}
+              {displayName}
             </h4>
             <span className="text-[11px] font-mono text-neutral-400 mt-0.5 block">
               {appliance.rated_kw} kW
@@ -44,18 +51,18 @@ export function DeviceCard({ appliance, onToggle }: DeviceCardProps) {
         {appliance.power_on ? (
           <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10.5px] font-semibold flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            On
+            {t('appliances.on')}
           </span>
         ) : (
           <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-neutral-400 text-[10.5px] font-medium">
-            Off
+            {t('appliances.off')}
           </span>
         )}
       </div>
 
       <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs">
         <div className="flex items-center gap-2">
-          <span className="text-[11.5px] text-neutral-300 font-medium">Power</span>
+          <span className="text-[11.5px] text-neutral-300 font-medium">{t('appliances.power')}</span>
           <button
             type="button"
             role="switch"
@@ -75,7 +82,7 @@ export function DeviceCard({ appliance, onToggle }: DeviceCardProps) {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] text-neutral-400 font-medium">Auto</span>
+          <span className="text-[11px] text-neutral-400 font-medium">{t('appliances.auto')}</span>
           <button
             type="button"
             role="switch"
@@ -95,7 +102,7 @@ export function DeviceCard({ appliance, onToggle }: DeviceCardProps) {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] text-neutral-400 font-medium">Grid resp</span>
+          <span className="text-[11px] text-neutral-400 font-medium">{t('appliances.gridResp')}</span>
           <button
             type="button"
             role="switch"

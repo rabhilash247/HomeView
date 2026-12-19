@@ -18,6 +18,7 @@ import {
 import { Logo } from '@/components/ui/Logo';
 import { useAuth } from '@/app/AuthProvider';
 import { useTheme } from '@/app/ThemeProvider';
+import { LANGUAGE_OPTIONS, useLanguage } from '@/lib/i18n';
 import { getInitials } from '@/lib/formatters';
 
 interface SidebarProps {
@@ -35,6 +36,7 @@ export function Sidebar({
 }: SidebarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme: themeChoice, setTheme: setThemeChoice } = useTheme();
+  const { language, setLanguage, t } = useLanguage();
   const menuRef = useRef<HTMLDivElement>(null);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
@@ -86,7 +88,7 @@ export function Sidebar({
             }
           >
             <SlidersHorizontal className="w-4 h-4 shrink-0" />
-            <span>My Appliances</span>
+            <span>{t('nav.appliances')}</span>
           </NavLink>
 
           <NavLink
@@ -100,7 +102,7 @@ export function Sidebar({
             }
           >
             <Zap className="w-4 h-4 shrink-0 text-[#2ee59d]" />
-            <span>Home Flow</span>
+            <span>{t('nav.homeFlow')}</span>
           </NavLink>
 
           <NavLink
@@ -114,7 +116,7 @@ export function Sidebar({
             }
           >
             <Share2 className="w-4 h-4 shrink-0" />
-            <span>Energy Share</span>
+            <span>{t('nav.energyShare')}</span>
           </NavLink>
 
           <NavLink
@@ -128,7 +130,7 @@ export function Sidebar({
             }
           >
             <Wallet className="w-4 h-4 shrink-0" />
-            <span>Wallet</span>
+            <span>{t('nav.wallet')}</span>
           </NavLink>
         </nav>
       </div>
@@ -141,7 +143,7 @@ export function Sidebar({
         >
           <span className="inline-flex items-center gap-2.5">
             <HelpCircle className="w-4 h-4" />
-            <span>Resources</span>
+            <span>{t('nav.resources')}</span>
           </span>
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
@@ -185,12 +187,12 @@ export function Sidebar({
                 }}
                 className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[12.5px] text-neutral-200 hover:bg-white/[0.06] cursor-pointer"
               >
-                <span>Settings</span>
+                <span>{t('nav.settings')}</span>
                 <Settings className="w-4 h-4 text-neutral-400" />
               </button>
 
               <div className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[12.5px] text-neutral-200">
-                <span>Theme</span>
+                <span>{t('nav.theme')}</span>
                 <div className="inline-flex items-center p-0.5 rounded-lg bg-white/[0.06] border border-white/[0.08]">
                   {(
                     [
@@ -214,6 +216,33 @@ export function Sidebar({
                 </div>
               </div>
 
+              <div className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[12.5px] text-neutral-200">
+                <span className="shrink-0">{t('nav.language')}</span>
+                <div
+                  role="group"
+                  aria-label="Language preference"
+                  data-no-translate="true"
+                  className="inline-flex items-center p-0.5 rounded-lg bg-white/[0.06] border border-white/[0.08]"
+                >
+                  {LANGUAGE_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setLanguage(opt.id)}
+                      aria-pressed={language === opt.id}
+                      title={opt.nativeLabel}
+                      className={`px-1.5 py-0.5 rounded-md text-[10.5px] font-medium transition-colors cursor-pointer ${
+                        language === opt.id
+                          ? 'bg-white/15 text-white'
+                          : 'text-neutral-400 hover:text-neutral-200'
+                      }`}
+                    >
+                      {opt.shortLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <button
                 type="button"
                 onClick={async () => {
@@ -226,7 +255,7 @@ export function Sidebar({
                 }}
                 className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[12.5px] text-neutral-200 hover:bg-white/[0.06] cursor-pointer"
               >
-                <span>Log Out</span>
+                <span>{user ? t('nav.logOut') : t('nav.signIn')}</span>
                 <LogOut className="w-4 h-4 text-neutral-400" />
               </button>
             </div>

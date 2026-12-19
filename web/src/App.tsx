@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/app/AuthProvider';
 import { QueryProvider } from '@/app/QueryProvider';
 import { ThemeProvider } from '@/app/ThemeProvider';
+import { LanguageProvider } from '@/lib/i18n';
 import { AppShell } from '@/app/AppShell';
 import { SmartHomePage } from '@/features/appliances/SmartHomePage';
 import { EnergySharePage } from '@/features/energy-share/EnergySharePage';
@@ -11,7 +12,8 @@ import { SettingsPage } from '@/features/settings/SettingsPage';
 export function App() {
   return (
     <ThemeProvider>
-      <QueryProvider>
+      <LanguageProvider>
+        <QueryProvider>
         <AuthProvider>
           <BrowserRouter>
             <AppShell>
@@ -27,7 +29,8 @@ export function App() {
             </AppShell>
           </BrowserRouter>
         </AuthProvider>
-      </QueryProvider>
+        </QueryProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }

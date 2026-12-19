@@ -1,8 +1,9 @@
-import { AlertTriangle, CheckCircle2, Info, Sparkles, Sun } from 'lucide-react';
+import { Info, Sun } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Pill } from '@/components/ui/Pill';
-import { getCarbonColor, getCarbonVerdict } from '@/lib/colorScales';
+import { getCarbonColor } from '@/lib/colorScales';
 import { formatIstDate, formatIstTime } from '@/lib/formatters';
+import { useLanguage } from '@/lib/i18n';
 import type { GridStatusResult } from './useGridStatus';
 
 interface GridStatusCardProps {
@@ -56,6 +57,7 @@ function MiniRingGauge({ percent, label, color }: { percent: number; label: stri
 }
 
 export function GridStatusCard({ data, zoneName, isLoading }: GridStatusCardProps) {
+  const { t } = useLanguage();
   const current = data?.current ?? null;
 
   if (isLoading) {
@@ -76,8 +78,8 @@ export function GridStatusCard({ data, zoneName, isLoading }: GridStatusCardProp
     return (
       <Card className="p-5 flex flex-col justify-between min-h-[228px] border border-white/10">
         <div className="flex items-center justify-between">
-          <h3 className="text-[16px] font-semibold text-white tracking-tight">Live Grid Status</h3>
-          <Pill tone="neutral">Data unavailable</Pill>
+          <h3 className="text-[16px] font-semibold text-white tracking-tight">{t('grid.liveTitle')}</h3>
+          <Pill tone="neutral">{t('grid.dataUnavailable')}</Pill>
         </div>
         <p className="text-xs text-neutral-400 my-auto">
           No cached carbon intensity rows found for {zoneName || 'this zone'}. Connect Supabase and run{' '}
@@ -87,15 +89,6 @@ export function GridStatusCard({ data, zoneName, isLoading }: GridStatusCardProp
     );
   }
 
-  const verdict = getCarbonVerdict(current.carbon_intensity);
-  const VerdictIcon =
-    verdict.tone === 'green' ? CheckCircle2 : verdict.tone === 'red' ? AlertTriangle : Sparkles;
-  const verdictBg =
-    verdict.tone === 'green'
-      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-      : verdict.tone === 'red'
-        ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-        : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
   const fetched = new Date(current.fetched_at);
 
   return (
@@ -103,24 +96,19 @@ export function GridStatusCard({ data, zoneName, isLoading }: GridStatusCardProp
       <div className="flex items-center justify-between gap-2">
         <div>
           <h3 className="text-[16px] font-semibold text-white tracking-tight leading-tight flex items-center gap-2">
-            <span>Live Grid Status</span>
+            <span>{t('grid.liveTitle')}</span>
             {current.is_preliminary && (
               <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[10px] font-medium">
                 <svg width="8" height="8" viewBox="0 0 10 10" className="stroke-current" aria-hidden="true">
                   <circle cx="5" cy="5" r="3.5" fill="none" strokeWidth="1.2" strokeDasharray="2 1.5" />
                 </svg>
-                Preliminary
+                {t('grid.preliminary')}
               </span>
             )}
           </h3>
           <p className="text-[11px] text-neutral-400 mt-0.5">
             {zoneName} · {formatIstDate(fetched)} at {formatIstTime(fetched)} IST
           </p>
-        </div>
-
-        <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${verdictBg}`}>
-          <VerdictIcon className="w-3.5 h-3.5 shrink-0" />
-          <span>{verdict.label}</span>
         </div>
       </div>
 
@@ -140,13 +128,13 @@ export function GridStatusCard({ data, zoneName, isLoading }: GridStatusCardProp
           </div>
         </div>
 
-        <MiniRingGauge percent={current.carbon_free_percent} label="Carbon-free" color="#7fb95a" />
-        <MiniRingGauge percent={current.renewable_percent} label="Renewable" color="#0b9477" />
+        <MiniRingGauge percent={current.carbon_free_percent} label={t('grid.carbonFree')} color="#7fb95a" />
+        <MiniRingGauge percent={current.renewable_percent} label={t('grid.renewable')} color="#0b9477" />
       </div>
 
       <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-neutral-300">
         <div className="flex items-center gap-2">
-          <span className="text-neutral-400 text-[11px]">Dominant source:</span>
+          <span className="text-neutral-400 text-[11px]">{t('grid.dominantSource')}</span>
           <div className="flex items-center gap-1.5 font-medium text-white capitalize bg-white/5 px-2 py-0.5 rounded-lg border border-white/[0.08]">
             <Sun className="w-3.5 h-3.5 text-amber-400" />
             <span>{current.dominant_source ?? 'Mixed'}</span>
@@ -154,7 +142,7 @@ export function GridStatusCard({ data, zoneName, isLoading }: GridStatusCardProp
         </div>
         {typeof current.total_generation_gw === 'number' && (
           <div className="text-[11px] text-neutral-400 font-mono">
-            Total: {current.total_generation_gw.toFixed(1)} GW
+            {t('grid.total')} {current.total_generation_gw.toFixed(1)} GW
           </div>
         )}
       </div>

@@ -1,4 +1,5 @@
 import { DeviceCard } from './DeviceCard';
+import { useLanguage } from '@/lib/i18n';
 import type { ApplianceRow } from './useAppliances';
 
 interface AppliancesGridProps {
@@ -12,19 +13,20 @@ interface AppliancesGridProps {
 }
 
 export function AppliancesGrid({ appliances, isLoading, onToggle }: AppliancesGridProps) {
+  const { t } = useLanguage();
   const activeCount = appliances.filter((a) => a.power_on).length;
 
   return (
     <section className="flex flex-col gap-3.5">
       <div className="flex items-end justify-between gap-2">
         <div>
-          <h2 className="text-[15px] font-semibold text-white">Home Appliances &amp; Loads</h2>
+          <h2 className="text-[15px] font-semibold text-white">{t('appliances.sectionTitle')}</h2>
           <p className="text-xs text-neutral-400 mt-0.5">
-            Toggle devices, set auto-clean mode, or participate in frequency support
+            {t('appliances.sectionSubtitle')}
           </p>
         </div>
         <span className="text-xs text-neutral-400 tabular-nums">
-          {activeCount} of {appliances.length} active
+          {t('appliances.activeOf', { active: activeCount, total: appliances.length })}
         </span>
       </div>
 
@@ -36,7 +38,7 @@ export function AppliancesGrid({ appliances, isLoading, onToggle }: AppliancesGr
         </div>
       ) : appliances.length === 0 ? (
         <div className="glass-panel rounded-2xl p-6 text-center text-xs text-neutral-400">
-          No appliances found for this home yet.
+          {t('appliances.none')}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">

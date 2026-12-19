@@ -1,5 +1,6 @@
 import { ArrowDownLeft, Share2, Sun, Zap } from 'lucide-react';
 import { GlassStatCard } from '@/components/ui/GlassStatCard';
+import { useLanguage } from '@/lib/i18n';
 import type { CommunityNodeRow } from '@/features/community/useCommunityQuery';
 import type { ShareOfferRow } from './useEnergyShare';
 
@@ -10,6 +11,7 @@ interface CommunityStatCardsProps {
 
 /** Society-wide live stats: Solar made, Energy used, Shared with neighbours, Bought from grid. */
 export function CommunityStatCards({ nodes, offers }: CommunityStatCardsProps) {
+  const { t } = useLanguage();
   const solarMadeKw = nodes
     .filter((n) => n.kind === 'house')
     .reduce((s, h) => s + h.live_kw, 0);
@@ -23,7 +25,7 @@ export function CommunityStatCards({ nodes, offers }: CommunityStatCardsProps) {
   return (
     <div className="hv-glass-stat-grid">
       <GlassStatCard
-        label="Solar made"
+        label={t('share.solarMade')}
         value={solarMadeKw.toFixed(1)}
         unit="kW"
         caption="making now"
@@ -32,7 +34,7 @@ export function CommunityStatCards({ nodes, offers }: CommunityStatCardsProps) {
         icon={<Sun className="w-[18px] h-[18px]" />}
       />
       <GlassStatCard
-        label="Energy used"
+        label={t('share.energyUsed')}
         value={energyUsedKw.toFixed(1)}
         unit="kW"
         caption="using now"
@@ -41,7 +43,7 @@ export function CommunityStatCards({ nodes, offers }: CommunityStatCardsProps) {
         icon={<Zap className="w-[18px] h-[18px]" />}
       />
       <GlassStatCard
-        label="Shared with neighbours"
+        label={t('share.sharedNeighbours')}
         value={sharedKw.toFixed(1)}
         unit="kW"
         caption="shared in society"
@@ -50,7 +52,7 @@ export function CommunityStatCards({ nodes, offers }: CommunityStatCardsProps) {
         icon={<Share2 className="w-[18px] h-[18px]" />}
       />
       <GlassStatCard
-        label="Bought from grid"
+        label={t('share.boughtGrid')}
         value={gridBoughtKw.toFixed(1)}
         unit="kW"
         caption="bought from grid"

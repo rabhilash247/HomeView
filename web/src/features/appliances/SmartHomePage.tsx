@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import { DateChip } from '@/app/DateChip';
+import { useLanguage } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
 import { useHomeQuery } from '@/features/settings/useHomeQuery';
 import { useGridStatus } from '@/features/grid-status/useGridStatus';
 import { GridStatusCard } from '@/features/grid-status/GridStatusCard';
 import { BestTimeChart } from '@/features/grid-status/BestTimeChart';
+import { CarbonPredictionChart } from '@/features/grid-status/CarbonPredictionChart';
 import { useAppliances } from './useAppliances';
 import { AppliancesGrid } from './AppliancesGrid';
 import { GridSupportCard } from './GridSupportCard';
@@ -17,19 +19,9 @@ import type { FaultMode } from '@/lib/energyMath';
 
 type SmartHomeTab = 'appliances' | 'home-flow';
 
-const TAB_HEADER: Record<SmartHomeTab, { title: string; subtitle: string }> = {
-  appliances: {
-    title: 'My Appliances',
-    subtitle: 'Automated demand response & real-time emissions optimization',
-  },
-  'home-flow': {
-    title: 'Home Flow',
-    subtitle: 'Live rooftop solar generation, battery dispatch & priority routing',
-  },
-};
-
 export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartHomeTab }) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [faultMode, setFaultMode] = useState<FaultMode>('none');
 
   const { data: home } = useHomeQuery();
@@ -69,9 +61,11 @@ export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartH
         <div className="flex flex-wrap items-center gap-4">
           <div>
             <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">
-              {TAB_HEADER[activeTab].title}
+              {activeTab === 'appliances' ? t('appliances.title') : t('homeFlow.title')}
             </h1>
-            <p className="text-xs text-neutral-400 mt-0.5">{TAB_HEADER[activeTab].subtitle}</p>
+            <p className="text-xs text-neutral-400 mt-0.5">
+              {activeTab === 'appliances' ? t('appliances.subtitle') : t('homeFlow.subtitle')}
+            </p>
           </div>
 
           <button
@@ -81,9 +75,9 @@ export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartH
           >
             <MapPin className="w-3.5 h-3.5 text-emerald-400" />
             <span>
-              {home ? `${home.country === 'India' ? '🇮🇳 ' : ''}${home.city}, ${home.state} (${home.country})` : 'Set home location'}
+              {home ? `${home.country === 'India' ? '🇮🇳 ' : ''}${home.city}, ${home.state} (${home.country})` : t('appliances.setLocation')}
             </span>
-            <span className="text-emerald-400 font-semibold">Edit</span>
+            <span className="text-white font-semibold">{t('appliances.edit')}</span>
           </button>
         </div>
 
@@ -110,6 +104,18 @@ export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartH
             </div>
           </div>
 
+          <CarbonPredictionChart
+            forecast={gridStatus.data?.forecast ?? []}
+            isLoading={gridStatus.isLoading}
+            isError={gridStatus.isError}
+            errorMessage={
+              gridStatus.error instanceof Error
+                ? gridStatus.error.message
+                : gridStatus.data?.message
+            }
+            onRetry={() => void gridStatus.refetch()}
+          />
+
           <AppliancesGrid
             appliances={appliances}
             isLoading={appliancesQuery.isLoading}
@@ -121,7 +127,6 @@ export function SmartHomePage({ activeTab = 'appliances' }: { activeTab?: SmartH
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
             <GridSupportCard
               activeSupportKw={Number(activeSupportKw.toFixed(1))}
-              eventsHelped={savingsQuery.data?.events_helped ?? 0}
               energyShiftedKwh={savingsQuery.data?.energy_shifted_kwh ?? 0}
             />
             <SavingsCard

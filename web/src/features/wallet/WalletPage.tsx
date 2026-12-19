@@ -11,6 +11,7 @@ import { GlassStatCard } from '@/components/ui/GlassStatCard';
 import { Toast } from '@/components/ui/Toast';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { DateChip } from '@/app/DateChip';
+import { useLanguage } from '@/lib/i18n';
 import { useHomeQuery } from '@/features/settings/useHomeQuery';
 import { useHomeFlow } from '@/features/home-flow/useHomeFlow';
 import { useEnergyShare } from '@/features/energy-share/useEnergyShare';
@@ -33,6 +34,7 @@ function CardFallback({ label }: { label: string }) {
 }
 
 export function WalletPage() {
+  const { t } = useLanguage();
   const { data: home } = useHomeQuery();
   const { neighboursQuery } = useHomeFlow(home?.id);
   const { offersQuery, requestsQuery } = useEnergyShare(home?.id);
@@ -86,8 +88,8 @@ export function WalletPage() {
         {/* 3.1 Header */}
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">Wallet</h1>
-            <p className="text-xs text-neutral-400 mt-0.5">Your energy money</p>
+            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">{t('wallet.title')}</h1>
+            <p className="text-xs text-neutral-400 mt-0.5">{t('wallet.subtitle')}</p>
           </div>
           <div className="flex items-center gap-2.5">
             <DateChip />
@@ -101,7 +103,7 @@ export function WalletPage() {
             className="px-4 py-3 rounded-2xl bg-[#ffb020]/15 border border-[#ffb020]/30 text-xs text-[#ffb020] flex items-center gap-2"
           >
             <WifiOff className="w-4 h-4 shrink-0" />
-            <span>You are offline. Showing your last saved balance.</span>
+            <span>{t('wallet.offline')}</span>
           </div>
         )}
 
@@ -121,7 +123,7 @@ export function WalletPage() {
             <ErrorBoundary fallback={() => <CardFallback label="Balance" />}>
               <Card variant="surface" className="p-6 md:p-7 border border-white/10 flex flex-col gap-5">
                 <div>
-                  <p className="text-xs font-medium text-neutral-400">Ready to withdraw</p>
+                  <p className="text-xs font-medium text-neutral-400">{t('wallet.readyToWithdraw')}</p>
                   <p className="text-5xl font-medium text-white tracking-tight tabular-nums mt-1.5">
                     {formatPaiseInr(wallet.balances.availablePaise)}
                   </p>
@@ -131,7 +133,7 @@ export function WalletPage() {
                       <span className="inline-flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-[#ffb020]" aria-hidden="true" />
                         <span>
-                          Coming soon{' '}
+                          {t('wallet.comingSoon')}{' '}
                           <strong className="text-white tabular-nums">
                             {formatPaiseInr(wallet.balances.pendingPaise)}
                           </strong>{' '}
@@ -166,22 +168,20 @@ export function WalletPage() {
                     }}
                     className="w-full sm:w-auto min-h-[44px] px-6 rounded-full bg-white hover:bg-neutral-200 text-black text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    Withdraw to PhonePe / UPI
+                    {t('wallet.withdrawBtn')}
                   </button>
                 </div>
 
                 {!canWithdraw && !wallet.isOffline && (
                   <p className="text-xs text-[#ffb020]">
-                    You need at least ₹100.00 to withdraw.
+                    {t('wallet.minWithdrawHint')}
                   </p>
                 )}
 
                 <p className="text-xs text-neutral-400">
-                  You earned{' '}
-                  <span className="text-[#34c759] font-medium tabular-nums">
-                    {formatPaiseInr(wallet.balances.earnedTodayPaise)}
-                  </span>{' '}
-                  today.
+                  {t('wallet.earnedToday', {
+                    amount: formatPaiseInr(wallet.balances.earnedTodayPaise),
+                  })}
                 </p>
               </Card>
             </ErrorBoundary>
@@ -205,21 +205,21 @@ export function WalletPage() {
             <ErrorBoundary fallback={() => <CardFallback label="Monthly summary" />}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                 <GlassStatCard
-                  label="Earned this month"
+                  label={t('wallet.earnedMonth')}
                   value={formatPaiseInr(wallet.balances.earnedMonthPaise)}
                   ratio={wallet.balances.earnedMonthPaise / maxMonthlyTile}
                   accent="battery"
                   icon={<TrendingUp className="w-[18px] h-[18px]" />}
                 />
                 <GlassStatCard
-                  label="Spent this month"
+                  label={t('wallet.spentMonth')}
                   value={formatPaiseInr(wallet.balances.spentMonthPaise)}
                   ratio={wallet.balances.spentMonthPaise / maxMonthlyTile}
                   accent="home"
                   icon={<ArrowDownLeft className="w-[18px] h-[18px]" />}
                 />
                 <GlassStatCard
-                  label="Withdrawn this month"
+                  label={t('wallet.withdrawnMonth')}
                   value={formatPaiseInr(wallet.balances.withdrawnMonthPaise)}
                   ratio={wallet.balances.withdrawnMonthPaise / maxMonthlyTile}
                   accent="sent"

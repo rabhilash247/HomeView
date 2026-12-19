@@ -5,6 +5,7 @@ import { formatPaiseInr, getWalletService } from '@/services/wallet';
 import { Card } from '@/components/ui/Card';
 import { Pill } from '@/components/ui/Pill';
 import { DateChip } from '@/app/DateChip';
+import { useLanguage } from '@/lib/i18n';
 import { useHomeQuery } from '@/features/settings/useHomeQuery';
 import { useHomeFlow } from '@/features/home-flow/useHomeFlow';
 import { useCommunityQuery } from '@/features/community/useCommunityQuery';
@@ -19,6 +20,7 @@ import { SharingHistoryCard } from './SharingHistoryCard';
 import { EnergyShareHelpModal, type HelpModalView } from './EnergyShareHelpModal';
 
 export function EnergySharePage() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [helpView, setHelpView] = useState<HelpModalView>(null);
   const [walletAvailablePaise, setWalletAvailablePaise] = useState<number | null>(null);
@@ -105,9 +107,9 @@ export function EnergySharePage() {
     <div className="max-w-[1200px] mx-auto p-4 md:p-6 lg:p-7 pb-24 flex flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">Energy Share</h1>
+          <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">{t('share.title')}</h1>
           <p className="text-xs text-neutral-400 mt-0.5">
-            {home ? `${home.area}, ${home.city}` : 'Community solar & peer sharing'}
+            {home ? `${home.area}, ${home.city}` : t('share.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2.5">
@@ -118,7 +120,7 @@ export function EnergySharePage() {
           >
             <Wallet className="w-4 h-4 text-[#34c759]" />
             <span>
-              Wallet{' '}
+              {t('share.walletChip')}{' '}
               {walletAvailablePaise !== null
                 ? formatPaiseInr(walletAvailablePaise)
                 : '—'}

@@ -26,10 +26,10 @@ export function getCarbonColor(intensity: number): string {
 }
 
 export function getCarbonVerdict(intensity: number): {
-  label: 'Clean now' | 'Moderate' | 'Dirty now';
+  label: 'Clean now' | 'Moderate' | 'High carbon';
   tone: 'green' | 'amber' | 'red';
 } {
   if (intensity < 200) return { label: 'Clean now', tone: 'green' };
-  if (intensity > 450) return { label: 'Dirty now', tone: 'red' };
+  if (intensity > 450) return { label: 'High carbon', tone: 'red' };
   return { label: 'Moderate', tone: 'amber' };
 }

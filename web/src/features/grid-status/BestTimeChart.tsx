@@ -3,6 +3,7 @@ import { AlertTriangle, Clock, Sparkles } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { getCarbonColor } from '@/lib/colorScales';
 import { formatIstHour24 } from '@/lib/formatters';
+import { useLanguage } from '@/lib/i18n';
 import type { GridForecastPoint } from '@shared/schemas/grid';
 
 interface BestTimeChartProps {
@@ -17,6 +18,7 @@ function formatHourRange(iso: string): string {
 }
 
 export function BestTimeChart({ forecast, isLoading }: BestTimeChartProps) {
+  const { t } = useLanguage();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   if (isLoading) {
@@ -33,10 +35,10 @@ export function BestTimeChart({ forecast, isLoading }: BestTimeChartProps) {
       <Card className="p-5 flex flex-col justify-between min-h-[228px] border border-white/10">
         <div>
           <h3 className="text-[16px] font-semibold text-white tracking-tight flex items-center gap-2">
-            <span>Best time to use power</span>
+            <span>{t('grid.bestTimeTitle')}</span>
             <Clock className="w-3.5 h-3.5 text-neutral-400" />
           </h3>
-          <p className="text-[12px] text-neutral-400 mt-0.5">24-hour carbon intensity forecast</p>
+          <p className="text-[12px] text-neutral-400 mt-0.5">{t('grid.bestTimeSubtitle')}</p>
         </div>
         <p className="text-xs text-neutral-400 my-auto">
           Forecast data unavailable. Run <code className="text-neutral-300">grid-refresh</code> to
@@ -62,20 +64,20 @@ export function BestTimeChart({ forecast, isLoading }: BestTimeChartProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-[16px] font-semibold text-white tracking-tight leading-tight flex items-center gap-2">
-            <span>Best time to use power</span>
+            <span>{t('grid.bestTimeTitle')}</span>
             <Clock className="w-3.5 h-3.5 text-neutral-400" />
           </h3>
-          <p className="text-[12px] text-neutral-400 mt-0.5">24-hour carbon intensity forecast</p>
+          <p className="text-[12px] text-neutral-400 mt-0.5">{t('grid.bestTimeSubtitle')}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
             <Sparkles className="w-3 h-3" />
-            <span>Best : {bestWindowLabel}</span>
+            <span>{t('grid.best')} : {bestWindowLabel}</span>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-medium">
             <AlertTriangle className="w-3 h-3" />
-            <span>Peak : {peakWindowLabel}</span>
+            <span>{t('grid.peak')} : {peakWindowLabel}</span>
           </div>
         </div>
       </div>
@@ -131,7 +133,7 @@ export function BestTimeChart({ forecast, isLoading }: BestTimeChartProps) {
 
                 {isCurrent && (
                   <div className="absolute -bottom-4 text-[9px] font-bold text-white tracking-tighter uppercase">
-                    Now
+                    {t('grid.now')}
                   </div>
                 )}
               </div>

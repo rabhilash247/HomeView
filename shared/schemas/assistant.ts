@@ -25,6 +25,7 @@ export const AssistantRequestSchema = z.object({
     .optional()
     .default([]),
   context: AssistantContextSchema.optional(),
+  language: z.enum(['en', 'hi', 'te', 'kn']).optional().default('en'),
 });
 
 export const AssistantResponseSchema = z.object({

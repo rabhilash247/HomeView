@@ -72,7 +72,9 @@ VALUES
   ('22222222-2222-2222-2222-222222222222', 'washer', 'Washing Machine', 1.8, false, false, true),
   ('22222222-2222-2222-2222-222222222222', 'dishwasher', 'Dishwasher', 1.4, true, true, true),
   ('22222222-2222-2222-2222-222222222222', 'ac', 'Air Conditioner', 2.2, true, false, false),
-  ('22222222-2222-2222-2222-222222222222', 'pump', 'Pool / Water Pump', 1.1, true, true, true);
+  ('22222222-2222-2222-2222-222222222222', 'pump', 'Pool / Water Pump', 1.1, true, true, true),
+  ('22222222-2222-2222-2222-222222222222', 'light', 'Light', 0.15, true, true, true),
+  ('22222222-2222-2222-2222-222222222222', 'fan', 'Fan', 0.08, true, true, true);
 
 INSERT INTO public.activity_log (home_id, action, actor, carbon_intensity, created_at)
 VALUES

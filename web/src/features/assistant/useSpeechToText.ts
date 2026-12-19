@@ -30,9 +30,10 @@ interface SpeechWindow extends Window {
 
 interface UseSpeechToTextOptions {
   onTranscript: (text: string) => void;
+  lang?: string;
 }
 
-export function useSpeechToText({ onTranscript }: UseSpeechToTextOptions) {
+export function useSpeechToText({ onTranscript, lang = 'en-IN' }: UseSpeechToTextOptions) {
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
@@ -70,7 +71,7 @@ export function useSpeechToText({ onTranscript }: UseSpeechToTextOptions) {
       const recognition = new Ctor();
       recognition.continuous = false;
       recognition.interimResults = false;
-      recognition.lang = 'en-IN';
+      recognition.lang = lang;
 
       recognition.onresult = (event) => {
         let finalText = '';
@@ -107,7 +108,7 @@ export function useSpeechToText({ onTranscript }: UseSpeechToTextOptions) {
       setError('Could not start microphone.');
       setListening(false);
     }
-  }, [listening, stop]);
+  }, [lang, listening, stop]);
 
   useEffect(() => {
     return () => {
